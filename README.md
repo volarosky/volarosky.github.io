@@ -2,7 +2,7 @@
 
 Ein kostenloses 3D-Flugspiel für den Browser: 9 Flugzeuge, 3 Welten und 5 Rennstrecken auf Zeit.
 
-**[Jetzt spielen](https://colinski2010.github.io/volaro/)**
+**[Jetzt spielen](https://volarosky.github.io/)**
 
 ![Volaro](img/teilen.jpg)
 
