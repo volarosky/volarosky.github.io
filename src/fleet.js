@@ -223,7 +223,10 @@ const EXTRA = {
 export const refine = () => { for (const k in cache) { scrap(cache[k]); delete cache[k]; } };
 const scrap = (p) => { p.root.removeFromParent(); p.root.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); };
 const cache = {};
-export function craft(id) { if (!cache[id]) { DET.v = { einfach: 0, normal: 1, episch: 2 }[Q.id]; const p = (cache[id] = id === 'moewe' ? new Plane() : new Craft(id)); p.id = id; p.spec = SPECS[id]; p.tail ||= V(0, 1.5, 4.4); p.root.traverse((o) => { const m = o.material; if (m?.isMeshStandardMaterial) m.shadowSide = THREE.DoubleSide; if (m?.isMeshStandardMaterial && !Object.hasOwn(m, 'onBeforeCompile')) cap(m, [p.m.a, p.m.b, p.m.body].includes(m) ? DET.v : 0); }); } return cache[id]; }
+export const weg = scrap;
+export const craft = (id) => (cache[id] ||= bauen(id));
+// Ein eigenes, neues Exemplar (online braucht jeder Mitspieler eines)
+export function bauen(id, max = 2) { DET.v = Math.min(max, { einfach: 0, normal: 1, episch: 2 }[Q.id]); const p = id === 'moewe' ? new Plane() : new Craft(id); p.id = id; p.spec = SPECS[id]; p.tail ||= V(0, 1.5, 4.4); p.root.traverse((o) => { const m = o.material; if (m?.isMeshStandardMaterial) m.shadowSide = THREE.DoubleSide; if (m?.isMeshStandardMaterial && !Object.hasOwn(m, 'onBeforeCompile')) cap(m, [p.m.a, p.m.b, p.m.body].includes(m) ? DET.v : 0); }); return p; }
 // Umriss von oben, aus dem echten Modell gezeichnet: weiss, R Pixel pro Meter
 const shapes = {}, R = 10;
 export function shape(id) {

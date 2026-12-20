@@ -4,6 +4,7 @@ export class Input {
   constructor(el, set) {
     this.set = set; this.v = { pitch: 0, roll: 0, spin: 0, gas: false, brake: false }; this.m = { x: 0, y: 0 }; this.joy = { id: null, x: 0, y: 0 }; this.tb = { gas: false, brake: false }; this.touch = COARSE; this.cb = {}; this.spinT = 0;
     addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return; // Name oder Raumcode wird getippt
       if (this.capture) { e.preventDefault(); if (!e.repeat) this.capture(e.code, e.key); return; } // Einstellungen: neue Taste wird gesucht
       if (e.ctrlKey || e.metaKey || e.altKey) return; const a = this.action(e.code); if (this.active && a) e.preventDefault(); if (!e.repeat) this.cb.key?.(e.code === 'Escape' ? 'esc' : a); K[e.code] = true; if (!e.repeat && (a === 'rollL' || a === 'rollR')) this.tap = a === 'rollR' ? 1 : -1; // auch ganz kurzes Antippen zählt
     });

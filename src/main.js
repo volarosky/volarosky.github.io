@@ -17,6 +17,7 @@ import { MAPS, MAP, KEY, EIGENE, RENNEN } from './maps/index.js';
 import { RACES, STUFE, rennRinge, linie, einstieg } from './rennen.js';
 import { HOEHLE } from './hoehle.js';
 import { Halle } from './halle.js';
+import { Netz, Andere, neuerRaum, paket, FARBEN, RUFE, GRUND } from './online.js';
 import { ACTIONS, defaults, clean, keyName, loadLayout, allowed, assign } from './keys.js';
 import { Q, LEVELS, setLevel, patch, Grass, Mirror, Film } from './gfx.js';
 import { STATIONS } from './songs.js';
@@ -74,8 +75,8 @@ const ev = {
     if (t.air > 4 || t.bounce) G.landPend = t;
   },
   crash: (d) => {
-    const p = fl.pos; G.dead = G.mode === 'rennen' ? 0.6 : 1.35; shake = 1.3; snd.crash(d.kind === 'water'); G.landPend = null;
-    hud.feed({ water: 'Platsch!', ballon: 'Nicht in den Ballon!', hit: 'Bruchlandung!' }[d.kind]); if (G.combo > 2) hud.feed('Kombo weg', 'sm'); G.combo = G.comboT = 0;
+    const p = fl.pos; G.dead = G.mode === 'rennen' ? 0.6 : 1.35; if (G.on) G.on.schutz = 5.5; shake = 1.3; snd.crash(d.kind === 'water'); G.landPend = null;
+    hud.feed({ water: 'Platsch!', ballon: 'Nicht in den Ballon!', hit: 'Bruchlandung!', stoss: `Zusammenstoss mit ${G.on?.mit}!` }[d.kind]); if (G.combo > 2) hud.feed('Kombo weg', 'sm'); G.combo = G.comboT = 0;
     if (d.kind === 'water') fx.emit(60, p.x, 0.5, p.z, { c: [0xffffff, 0xbfeaf2], s: 1.5, v: 12, up: 17, g: 22, l: 1.1, r: 3 });
     else { fx.emit(34, p.x, p.y, p.z, { c: [0xfff6e3, 0xd8d2c4, 0xa9a49b], s: 2.3, v: 10, up: 8, g: 1, l: 1.1, r: 2, grow: 2 }); fx.emit(18, p.x, p.y, p.z, { c: fl.S.real ? [0x6b757e, 0xb4bcc2, 0xffa53c] : [LIVERIES[set.liv].a, 0xfff3dc, 0xffc93c], s: 0.45, v: 16, up: 14, g: 20, l: 1.1 }); }
     plane.root.visible = false;
@@ -137,22 +138,23 @@ function pickNext() {
 // Jeder Ring ist ein Checkpoint: verpasst oder gecrasht heisst zurück zum letzten, die Uhr läuft weiter
 const rekorde = store.get('rennen', {}), zeit = (t) => `${Math.floor(t / 60)}:${(Math.floor((t % 60) * 100) / 100).toFixed(2).padStart(5, '0')}`, MED = ['', 'Bronze', 'Silber', 'Gold'], medal = (d, t) => (t <= d.med[0] ? 3 : t <= d.med[1] ? 2 : t <= d.med[2] ? 1 : 0);
 let rennM = [];
-function rennStart(id) {
-  const d = RACES.find((r) => r.id === id); if (d.map !== MAP.id) { try { sessionStorage.setItem('air.rennen', JSON.stringify({ map: d.map, start: id })); } catch {} location.reload(); return; }
+function rennStart(id, on) { // on = Runde im Online-Raum
+  if (!on) raumWeg(); const d = RACES.find((r) => r.id === id); if (d.map !== MAP.id) { try { sessionStorage.setItem('air.rennen', JSON.stringify({ map: d.map, start: id })); } catch {} location.reload(); return; }
   const l = linie(d), rs = rennRinge(d, l); rennM.forEach((r) => { r.g.removeFromParent(); r.m.dispose(); r.m2.dispose(); }); rennM = rs; ringMesh(rs); rs.forEach((r) => r.g.children.forEach((m) => { m.renderOrder = 6; })); ringM.forEach((r) => { r.g.visible = false; }); rs.at(-1).gold = true; rs.at(-1).m.color.set(0x22e08a); rs.at(-1).m.emissive.set(0x22e08a);
   Object.assign(G, { mode: 'rennen', score: 0, combo: 0, comboT: 0, course: -1, flown: true, hintT: 0, low: 0, lowAcc: 0, dead: 0, landPend: null, R: { d, l, rs, k: 0, t: 0, los: 4.4, tick: 5, sp: [], back: 0, alt: rekorde[id] } });
-  board(); wx.set('klar', true); wx.new = false; clock = d.h; light(); hud.hideLanding(); hud.delta(''); rennSetz(); play(true); $('ziele').replaceChildren(el('b', d.name), ...zeiten(d)); $('ziele').classList.add('on');
+  board(); wx.set('klar', true); wx.new = false; clock = d.h; light(); hud.hideLanding(); hud.delta(''); if (on) G.R.los = (on.start - netz.jetzt) / 1000; rennSetz(); play(true); $('ziele').replaceChildren(el('b', d.name), ...zeiten(d)); $('ziele').classList.add('on');
 }
 // Zurück vor den letzten Ring (oder an den Start)
 function rennSetz() {
   const R = G.R, e = einstieg(R.l, R.rs, R.k, fl.colliders); fl.place(e.x, e.y, e.z, e.kurs / DEG, fl.S.cruise * (R.k ? 0.9 : 1), e.steig);
+  if (G.on && !R.k) { const [s, h] = [[0, 0], [-7, 0], [7, 0], [0, 4], [-7, 4], [7, 4], [-3.5, 2], [3.5, 2]][G.on.platz]; fl.pos.addScaledVector(fl.r, s); fl.pos.y += h; } // am Start nicht alle im gleichen Punkt
   G.next = R.rs[R.k]; body.classList.remove('woozy'); plane.root.visible = true; input.spinT = 0; $('fade').classList.remove('on'); sync(); camera(0, true); terrain.update(cam.position, 1e9);
 }
 const rennBack = (t) => { G.R.back++; hud.feed(t, 'warn'); snd.wobble(); rennSetz(); };
 function rennFly(dt) {
   const R = G.R, p = fl.pos; input.canSpin = !fl.woozy; const inp = input.read(dt);
-  if (R.los > 0) { R.los -= dt; const n = Math.ceil(R.los); if (n !== R.tick) { R.tick = n; if (n < 4) { hud.los(n || 'Los!'); snd.tick(!n); } if (!n) $('ziele').classList.remove('on'); } sync(); return; }
-  R.t += dt; acc += dt; G.hintT += dt;
+  if (R.los > 0) { R.los = G.on ? (G.on.start - netz.jetzt) / 1000 : R.los - dt; const n = Math.ceil(R.los); if (n !== R.tick) { R.tick = n; if (n < 4) { hud.los(n || 'Los!'); snd.tick(!n); } if (!n) $('ziele').classList.remove('on'); } sync(); return; }
+  if (G.on) { R.t = Math.max(0, netz.jetzt - G.on.start) / 1000; $('ziele').classList.remove('on'); } else R.t += dt; acc += dt; G.hintT += dt;
   while (acc >= FD && G.state === 'play') { pPos.copy(p); pQ.copy(fl.q); prev.copy(p); fl.step(FD, inp); acc -= FD; if (!fl.dead && rennRing(prev, p)) return; }
   iPos.lerpVectors(pPos, p, clamp(acc / FD, 0, 1)); iQ.slerpQuaternions(pQ, fl.q, clamp(acc / FD, 0, 1));
   if (fl.dead) { G.dead -= dt; if (G.dead < 0.3) $('fade').classList.add('on'); if (G.dead <= 0) { R.back++; rennSetz(); } }
@@ -167,7 +169,7 @@ function rennRing(a, b) { // true = Bild abbrechen, Flugzeug wurde versetzt
 }
 function rennZiel() {
   const R = G.R, neu = !R.alt || R.t < R.alt.t; R.diff = R.alt ? R.t - R.alt.t : 0; R.neu = neu; if (neu) { rekorde[R.d.id] = { t: R.t, sp: R.sp }; store.set('rennen', rekorde); }
-  snd.win(); play(false); G.state = 'over'; home(); zeig('erg');
+  if (G.on) netz.sag({ t: 'ziel', wert: Math.round(R.t * 1000) }); snd.win(); play(false); G.state = 'over'; home(); zeig(G.on ? 'raum' : 'erg');
 }
 // Zurück in die normale Welt: eigenes Flugzeug, Wetter, Uhrzeit
 function rennWeg() { if (G.mode !== 'rennen') return; G.mode = 'frei'; G.R = null; rennM.forEach((r) => r.g.removeFromParent()); rennM = []; G.next = null; hud.delta(''); board(); wx.set(set.wet, true); wx.new = false; clock = TIMES[set.tod]?.h ?? 9.5; light(); rings.forEach((_, i) => resetRings(i)); }
@@ -230,16 +232,16 @@ function orbit() { // Menü: Kamera kreist um das Flugzeug, rechts neben der Taf
 
 // ---------- Ablauf ----------
 const sync = () => { pPos.copy(fl.pos); pQ.copy(fl.q); iPos.copy(fl.pos); iQ.copy(fl.q); acc = 0; };
-const base = () => AIRPORTS.find((a) => a.id === set.home?.[MAP.id]) || AIRPORTS[0]; // Heimatflughafen, je Karte einer
-function home() { fl.park(base()); rolls = 0; body.classList.remove('woozy'); G.dead = 0; G.landPend = null; plane.root.visible = true; $('fade').classList.remove('on'); sync(); }
+const base = () => G.on?.hafen || AIRPORTS.find((a) => a.id === set.home?.[MAP.id]) || AIRPORTS[0]; // Heimatflughafen, je Karte einer
+function home() { fl.park(base(), G.on?.vor); if (G.on) G.on.schutz = 4; rolls = 0; body.classList.remove('woozy'); G.dead = 0; G.landPend = null; plane.root.visible = true; $('fade').classList.remove('on'); sync(); }
 function play(on) { input.active = on; body.classList.toggle('play', on); snd.hush(!on); if (on) { zeig(''); G.state = 'play'; last = performance.now(); acc = 0; document.activeElement?.blur(); } }
-function start(mode) {
-  if (MAP.id !== EIGENE) { sessionStorage.setItem('air.los', mode); return heim(); } rennWeg();
+function start(mode, on) { // on = Runde im Online-Raum
+  if (!on) raumWeg(); if (!on && MAP.id !== EIGENE) { sessionStorage.setItem('air.los', mode); return heim(); } rennWeg();
   Object.assign(G, { mode, score: 0, combo: 0, comboT: 0, time: 300, course: -1, next: null, flown: false, hintT: 0, low: 0, lowAcc: 0 });
   rings.forEach((_, i) => resetRings(i)); home(); camera(0, true); hud.hideLanding(); play(true);
 }
-function pause() { if (G.state !== 'play') return; play(false); G.state = 'pause'; zeig('pause'); }
-function finish() { const neu = G.score > store.get('best' + KEY, 0); if (neu) store.set('best' + KEY, G.score); G.last = { s: G.score, neu }; snd.win(); play(false); G.state = 'over'; home(); zeig('erg'); }
+function pause() { if (G.state !== 'play') return; play(false); G.state = 'pause'; zeig('pause'); funk(1); }
+function finish() { if (G.on) netz.sag({ t: 'ziel', wert: G.score }); const neu = G.score > store.get('best' + KEY, 0); if (neu) store.set('best' + KEY, G.score); G.last = { s: G.score, neu }; snd.win(); play(false); G.state = 'over'; home(); zeig(G.on ? 'raum' : 'erg'); }
 
 function pick(el, opts, cur, fn) {
   el.replaceChildren(...opts.map(([id, label, color]) => {
@@ -250,7 +252,7 @@ function pick(el, opts, cur, fn) {
 }
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 // ---------- Seiten ----------
-const SEITEN = ['start', 'pause', 'erg', 'rennen', 'hangar', 'karten', 'settings']; let seite = '', halle = null;
+const SEITEN = ['start', 'pause', 'erg', 'rennen', 'online', 'raum', 'hangar', 'karten', 'settings']; let seite = '', halle = null;
 function zeig(id) { // '' = keine, wir fliegen
   const war = seite; seite = id; if (war === 'settings') listen(null); for (const s of SEITEN) $(s).hidden = s !== id; body.dataset.seite = id; if (id === 'settings') { tabs(); listen(null); msg(MSG0); } if (id === 'karten') welt = MAP.id === EIGENE ? MAP : MAPS[0];
   if (id === 'hangar') { halle ||= new Halle(renderer); halle.a = 0.5; halle.an = false; halle.stell(plane, fl.S); } else if (war === 'hangar') scene.add(plane.root); menu(); $('menu').scrollTop = 0;
@@ -258,27 +260,28 @@ function zeig(id) { // '' = keine, wir fliegen
 const heim = () => { try { sessionStorage.removeItem('air.rennen'); } catch {} location.reload(); }; // zurück auf die eigene Karte
 const weg = () => { rennWeg(); if (G.state !== 'menu') { G.state = 'menu'; home(); } };
 function geh(id) { // Menüband
+  if (netz.d && (id === 'online' || id === 'start')) id = 'raum';
   if (G.state === 'pause' && id !== 'start') return zeig(id);
-  if (MAP.id !== EIGENE && (id === 'start' || id === 'karten')) { if (id === 'karten') sessionStorage.setItem('air.offen', 1); return heim(); }
+  if (MAP.id !== EIGENE && (id === 'start' || id === 'karten')) { sessionStorage.setItem('air.offen', id); return heim(); }
   if (MAP.id === EIGENE) { try { sessionStorage.removeItem('air.rennen'); } catch {} } weg(); zeig(id);
 }
-const zurueck = () => (G.state === 'pause' ? zeig('pause') : geh('start'));
+const zurueck = () => (seite === 'raum' && G.state !== 'pause' ? 0 : G.state === 'pause' ? zeig('pause') : geh('start'));
 function menu() {
-  const P = G.state === 'pause', C = SPECS[set.plane], X = G.mode === 'rennen', pausiert = P && seite !== 'pause'; $('nav').hidden = P; $('zurueck').hidden = !pausiert; for (const b of $('nav').children) { const on = b.dataset.s === seite; b.className = on ? 'on' : ''; b.setAttribute('aria-current', on ? 'page' : 'false'); }
+  const P = G.state === 'pause', C = SPECS[set.plane], X = G.mode === 'rennen', pausiert = P && seite !== 'pause'; $('nav').hidden = P; $('zurueck').hidden = !pausiert; for (const b of $('nav').children) { b.hidden = netz.on && ['start', 'rennen', 'karten'].includes(b.dataset.s); const on = b.dataset.s === seite || (seite === 'raum' && b.dataset.s === 'online'); b.className = on ? 'on' : ''; b.setAttribute('aria-current', on ? 'page' : 'false'); }
   if (seite === 'start' && MAPS.includes(MAP)) {
     const n = Object.keys(stamps).length; $('gname').textContent = C.name; $('gort').textContent = `${base().name}, ${MAP.name}` + (n ? `. ${n} von ${AIRPORTS.length} Landebahnen geschafft` : ''); $('best').textContent = num(store.get('best' + KEY, 0));
     const m = RACES.filter((d) => rekorde[d.id] && medal(d, rekorde[d.id].t)).length; $('torenn').querySelector('small').textContent = m ? `${m} von ${RACES.length} Medaillen` : `${RACES.length} Strecken auf Zeit`;
-    for (const [id, b] of [['free', 'karte-' + MAP.id], ['hunt', 'modus-jagd'], ['torenn', 'rennen-stadt']]) $(id).firstElementChild.style.backgroundImage = `url(img/${b}.jpg)`;
+    for (const [id, b] of [['free', 'karte-' + MAP.id], ['hunt', 'modus-jagd'], ['torenn', 'rennen-stadt'], ['toonl', 'modus-online']]) $(id).firstElementChild.style.backgroundImage = `url(img/${b}.jpg)`;
   }
   if (seite === 'pause') {
-    $('pinfo').textContent = X ? `${G.R.d.name}, Ring ${G.R.k} von ${G.R.rs.length}, Zeit ${zeit(G.R.t)}` : `${num(G.score)} Punkte` + (G.mode === 'jagd' ? `, noch ${Math.floor(Math.max(0, G.time) / 60)}:${String(Math.ceil(Math.max(0, G.time)) % 60).padStart(2, '0')}` : ''); $('pmed').hidden = !X; if (X) $('pmed').replaceChildren(...zeiten(G.R.d));
-    $('pstr').hidden = !X; $('phang').hidden = X; $('pneu').hidden = G.mode === 'frei';
+    $('pinfo').textContent = X ? `${G.R.d.name}, Ring ${G.R.k} von ${G.R.rs.length}, Zeit ${zeit(G.R.t)}` : `${num(G.score)} Punkte` + (G.mode === 'jagd' ? `, noch ${Math.floor(Math.max(0, G.time) / 60)}:${String(Math.ceil(Math.max(0, G.time)) % 60).padStart(2, '0')}` : ''); if (G.on) $('pinfo').textContent += G.mode === 'frei' ? '. Die anderen fliegen weiter.' : '. Die Uhr läuft weiter!'; $('pmed').hidden = !X; if (X) $('pmed').replaceChildren(...zeiten(G.R.d));
+    $('pstr').hidden = !X || !!G.on; $('phang').hidden = X; $('pneu').hidden = G.mode === 'frei' || !!G.on; $('praum').hidden = !G.on; $('pmenu').textContent = G.on ? 'Raum verlassen' : 'Hauptmenü';
   }
   if (seite === 'erg') {
     const R = G.R, m = X ? medal(R.d, R.t) : 0; $('estr').hidden = !X; $('ezeiten').hidden = !X; $('emed').hidden = !m; $('emed').textContent = MED[m]; $('emed').className = 'med m' + m; $('ename').textContent = X ? R.d.name : 'Punktejagd'; $('ezahl').textContent = X ? zeit(R.t) : num(G.last.s);
     $('etext').textContent = X ? (R.neu ? (R.diff ? `Neue Bestzeit, ${Math.abs(R.diff).toFixed(2)} s schneller. ` : 'Deine erste Zeit hier. ') : `${R.diff.toFixed(2)} s hinter deiner Bestzeit. `) + (R.back ? `${R.back} Mal zurückgesetzt.` : 'Ohne einen Fehler!') : G.last.neu ? 'Neuer Rekord!' : `Dein Rekord: ${num(store.get('best' + KEY, 0))}`; if (X) $('ezeiten').replaceChildren(...zeiten(R.d, R.t));
   }
-  if (seite === 'rennen') rennen(); if (seite === 'hangar') hangar(); if (seite === 'karten') karten(); if (seite !== 'settings') return;
+  if (seite === 'online') online(); if (seite === 'raum') raum(); if (seite === 'rennen') rennen(); if (seite === 'hangar') hangar(); if (seite === 'karten') karten(); if (seite !== 'settings') return;
   pick($('tod'), [['zyklus', 'Zyklus'], ...Object.entries(TIMES).map(([k, v]) => [k, v.label])], set.tod, (v) => { set.tod = v; if (TIMES[v]) clock = TIMES[v].h; light(); });
   $('todtext').textContent = set.tod === 'zyklus' ? 'Ein ganzer Tag dauert rund 10 Minuten.' : 'Bleibt immer so.';
   $('wet').replaceChildren(...[['zyklus', { label: 'Zyklus' }], ...Object.entries(WX)].map(([id, w]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.w = id; b.className = id === set.wet ? 'on' : ''; b.setAttribute('aria-pressed', id === set.wet); b.innerHTML = `<svg><use href="#w-${id}"/></svg>`; b.append(w.label); b.onclick = () => { set.wet = id; wx.set(id, true); light(); save(); menu(); }; return b; }));
@@ -293,7 +296,7 @@ const pics = {}, sil = (id, now) => { const i = el('i', undefined, 'sil'); const
 const todo = [], work = () => { todo.shift()?.(); if (todo.length) setTimeout(work, 16); }; // Umrisse nacheinander zeichnen, damit der Hangar sofort aufgeht
 const dec = (v) => v.toLocaleString('de-CH', { maximumFractionDigits: 1 }), kmh = (v) => num(Math.round((v * 3.6) / 10) * 10) + ' km/h';
 function choose(id) {
-  if (id === set.plane) return; set.plane = id; save(); const old = plane; board();
+  if (id === set.plane) return; set.plane = id; save(); ichBin(); const old = plane; board();
   if (G.state === 'pause') { fl.lock = Math.max(fl.lock, 0.5); if (fl.grounded) fl.pos.y += fl.S.gear - old.spec.gear; sync(); camera(0, true); } else home(); menu();
 }
 const fliegt = () => (G.mode === 'rennen' ? 'f16' : set.plane);
@@ -303,14 +306,14 @@ function hangar() {
   setTimeout(() => $('planes').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   const id = set.plane, s = SPECS[id], [L, W] = s.real || [s.len, s.span], R = [['basis'], ['privat', 'bomber'], ['kampf']];
   $('planes').replaceChildren(...R.flatMap((ks, i) => [el('h2', ['Basis', 'Privatjets und Bomber', 'Kampfjets'][i]), ...Object.entries(SPECS).filter(([, v]) => ks.includes(v.kind)).map(([k, v]) => { const b = el('button'); b.type = 'button'; b.dataset.p = k; b.className = k === id ? 'on' : ''; b.setAttribute('aria-pressed', k === id); b.append(sil(k), v.name.replace(/^(SF-\d|Pilatus|Gulfstream) /, '')); b.onclick = () => choose(k); return b; })]));
-  $('part').textContent = KINDS[s.kind]; $('pname').textContent = s.name; $('hlos').textContent = G.state === 'pause' ? 'Weiterfliegen' : 'Losfliegen'; $('ptext').textContent = s.text;
+  $('part').textContent = KINDS[s.kind]; $('pname').textContent = s.name; $('hlos').textContent = G.state === 'pause' ? 'Weiterfliegen' : netz.on ? 'Zurück zum Raum' : 'Losfliegen'; $('ptext').textContent = s.text;
   $('pbars').replaceChildren(...bars(s).flatMap(([n, v]) => { const t = el('i'); t.append(el('i')); t.firstChild.style.width = Math.round(v * 100) + '%'; return [el('span', n), t]; }));
   $('pfacts').replaceChildren(...fakten([['Länge', dec(L) + ' m'], ['Spannweite', dec(W) + ' m'], ['Vollgas', kmh(s.boost)], ...(s.real ? [['in echt', num(s.real[2]) + ' km/h']] : [['Reisetempo', kmh(s.cruise)]])]));
   // Grössenvergleich von oben, beide im gleichen Massstab
   const o = id === 'moewe' ? 'f16' : 'moewe', A = shape(o), B = shape(id), c = $('cmp'), w = 732, h = 270, g = c.getContext('2d'), k = Math.min((w - 60) / (A.span + B.span), 180 / Math.max(A.len, B.len)); c.width = w; c.height = h; const gap = (w - (A.span + B.span) * k) / 3;
   let x = gap; g.textAlign = 'center'; g.font = '700 38px Archivo, sans-serif'; for (const [q, n, a] of [[A, SPECS[o].name.replace(/^SF-\d /, ''), 0.45], [B, s.name.replace(/^SF-\d /, ''), 1]]) { const z = k / 10; g.globalAlpha = a; g.drawImage(q.c, x, 108 - (q.c.height * z) / 2, q.c.width * z, q.c.height * z); g.globalAlpha = a < 1 ? 0.75 : 1; g.fillStyle = '#fff'; g.fillText(n, x + (q.span * k) / 2, h - 22); x += q.span * k + gap; }
   $('liv').hidden = !!s.real; $('orig').hidden = !s.real; $('orig').textContent = 'Nur in der Originalfarbe.' + (s.k ? ` Im Flug auf ${Math.round(s.k * 100)} % verkleinert, damit es auf die Bahnen passt.` : '');
-  pick($('liv'), Object.entries(LIVERIES).map(([k, v]) => [k, v.label || k, '#' + new THREE.Color(v.a).getHexString()]), set.liv, (v) => { set.liv = v; plane.livery(v); });
+  pick($('liv'), Object.entries(LIVERIES).map(([k, v]) => [k, v.label || k, '#' + new THREE.Color(v.a).getHexString()]), set.liv, (v) => { set.liv = v; plane.livery(v); ichBin(); });
 }
 // ---------- Karte und Heimatflughafen ----------
 let welt = MAP;
@@ -321,7 +324,7 @@ function karten() {
 }
 $('kstart').onclick = () => { if (welt === MAP) return start('frei'); store.set('map', welt.id); location.reload(); };
 for (const b of $('nav').children) b.onclick = () => geh(b.dataset.s);
-for (const [id, f] of Object.entries({ zurueck, tohang: () => geh('hangar'), tokarte: () => geh('karten'), torenn: () => geh('rennen'), free: () => start('frei'), hunt: () => start('jagd'), pweiter: () => play(true), pneu: () => (G.mode === 'rennen' ? rennStart(G.R.d.id) : start(G.mode)), phang: () => zeig('hangar'), pset: () => zeig('settings'), pstr: () => geh2('rennen'), pmenu: () => geh2('start'), enoch: () => (G.mode === 'rennen' ? rennStart(G.R.d.id) : start('jagd')), estr: () => geh('rennen'), emenu: () => geh('start'), rstart: () => rennStart(strecke), hlos: () => (G.state === 'pause' ? play(true) : start('frei')), bpause: pause })) $(id).onclick = f;
+for (const [id, f] of Object.entries({ zurueck, tohang: () => geh('hangar'), tokarte: () => geh('karten'), torenn: () => geh('rennen'), free: () => start('frei'), hunt: () => start('jagd'), pweiter: () => play(true), pneu: () => (G.mode === 'rennen' ? rennStart(G.R.d.id) : start(G.mode)), phang: () => zeig('hangar'), pset: () => zeig('settings'), pstr: () => geh2('rennen'), pmenu: () => (G.on ? verlassen() : geh2('start')), enoch: () => (G.mode === 'rennen' ? rennStart(G.R.d.id) : start('jagd')), estr: () => geh('rennen'), emenu: () => geh('start'), rstart: () => rennStart(strecke), hlos: () => (G.state === 'pause' ? play(true) : netz.on ? geh('raum') : start('frei')), toonl: () => geh('online'), praum: () => zeig('raum'), bpause: pause })) $(id).onclick = f;
 function geh2(id) { if (G.mode === 'rennen') strecke = G.R.d.id; weg(); geh(id); } // aus der Pause ganz hinaus
 // Hangar: mit Maus oder Finger drehen, mit dem Rad näher heran
 { const c = $('c'); let x = 0, y = 0, id = null; c.addEventListener('pointerdown', (e) => { if (seite !== 'hangar') return; id = e.pointerId; x = e.clientX; y = e.clientY; halle.zieht = true; halle.va = 0; c.setPointerCapture(id); body.classList.add('zieht'); });
@@ -375,7 +378,7 @@ input.cb.key = (c) => {
   if (G.state !== 'play') return;
   if (c === 'cam') { set.cam = (set.cam + 1) % 3; save(); camera(0, true); hud.feed(['Kamera: weit', 'Kamera: nah', 'Kamera: Cockpit'][set.cam], 'sm'); }
   if (c === 'map') bigMap(!G.big);
-  if (c === 'home' && G.mode === 'rennen') return rennStart(G.R.d.id);
+  if (c === 'home' && G.mode === 'rennen') return G.on ? G.R.los <= 0 && rennSetz() : rennStart(G.R.d.id);
   if (c === 'home') { home(); camera(0, true); }
 };
 for (const [id, k] of [['tgas', 'gas'], ['tbrk', 'brake']]) {
@@ -408,9 +411,12 @@ function readouts() {
 const FD = 1 / 120; let last = performance.now(), acc = 0, slow = 0.016, frames = 0, mapT = 0, apT = 0;
 function fly(dt) {
   if (G.mode === 'rennen') return rennFly(dt);
-  input.canSpin = !fl.grounded && !fl.woozy; const inp = input.read(dt), p = fl.pos; acc += dt;
+  input.canSpin = !fl.grounded && !fl.woozy; const inp = input.read(dt), p = fl.pos;
+  if (G.on && G.mode === 'jagd') { const los = (G.on.start - netz.jetzt) / 1000, n = Math.ceil(los); if (n !== G.on.tick && n > -1 && n < 4) { G.on.tick = n; hud.los(n || 'Los!'); snd.tick(!n); } if (los > 0) { G.time = 300; sync(); return; } G.time = 300 + los; }
+  acc += dt;
   while (acc >= FD) { pPos.copy(p); pQ.copy(fl.q); prev.copy(p); fl.step(FD, inp); if (!fl.dead) ringStep(prev, p); acc -= FD; }
   iPos.lerpVectors(pPos, p, acc / FD); iQ.slerpQuaternions(pQ, fl.q, acc / FD);
+  if (G.on && (G.on.schutz -= dt) <= 0 && !fl.dead) { const o = andere.stoss(fl); if (o) { netz.sag({ t: 'bumm', id: o.p.id }); rums(o.p.name); } }
   if (G.combo > 0 && (G.comboT -= dt) <= 0) G.combo = 0;
   if (G.flown) G.hintT += dt;
   // Tiefflug zählt, je länger desto mehr
@@ -423,14 +429,15 @@ function fly(dt) {
   settleLanding(); rings.forEach((rs, i) => { if (rs.done && G.t - rs.done > 45) resetRings(i); });
   if (fl.dead) { G.dead -= dt; if (G.dead < 0.35) $('fade').classList.add('on'); if (G.dead <= 0) { fl.respawn(); body.classList.remove('woozy'); plane.root.visible = true; sync(); camera(0, true); $('fade').classList.remove('on'); } }
   if (G.mode === 'jagd' && G.time <= 5 && G.time > 0 && Math.ceil(G.time) !== G.tick) { G.tick = Math.ceil(G.time); snd.tick(G.tick === 1); }
-  if (G.mode === 'jagd' && (G.time -= dt) <= 0 && (!(G.landPend && fl.grounded) || G.time < -8)) finish();
+  if (G.mode === 'jagd' && !G.on && (G.time -= dt) <= 0 && (!(G.landPend && fl.grounded) || G.time < -8)) finish();
 }
 const still = { pitch: 0, roll: 0, spin: 0, gas: false, brake: false };
 function update(dt) {
+  if (G.on) funk(0, dt);
   if (seite === 'hangar') { G.t += dt; halle.update(dt, G.t, plane, fl, still); snd.update(fl, false, false, wx.v); return; }
   G.t += dt; const was = G.state === 'play';
   if (G.state !== 'pause') {
-    wx.tick(dt, fl.wx, fl.grounded ? 0 : fl.agl); if (set.tod === 'zyklus' && G.mode !== 'rennen') clock = (clock + (dt / 30) * (clock > 21.3 || clock < 4.8 ? 2 : 1)) % 24; // nachts läuft die Uhr doppelt so schnell
+    wx.tick(dt, fl.wx, fl.grounded ? 0 : fl.agl); if ((G.on || set.tod === 'zyklus') && G.mode !== 'rennen') clock = (clock + (dt / 30) * (clock > 21.3 || clock < 4.8 ? 2 : 1)) % 24; // nachts läuft die Uhr doppelt so schnell
     if (wx.new) { wx.new = false; if (was) hud.feed(WX[wx.id].news, 'sm'); }
   }
   if (was) fly(dt); const on = G.state === 'play';
@@ -438,6 +445,7 @@ function update(dt) {
   plane.root.position.set(0, 0, 0); plane.update(dt, G.t, fl, on ? input.v : still); plane.root.position.add(iPos); plane.root.quaternion.copy(iQ); plane.root.updateMatrixWorld();
   if (G.state !== 'pause') { props.wind.x = fl.wx.x; props.wind.z = fl.wx.z; props.wind.s = wx.speed; props.update(G.t, cam.position); fx.update(dt, plane, fl, cam); life.update(dt, G.t, fl, plane, sky.T.nite, sky.T.lum, (n, p) => award(p, n));
     storm.update(dt, cam, wx.v, fl.wx, on ? fl.vel : v1.set(0, 0, 0), sky.T.lum, (d) => { snd.thunder(d); if (d < 800) { wx.kick = 1; shake = Math.max(shake, 0.6); } }); shade(dt); }
+  if (G.on) andere.update(dt, G.t, netz.jetzt, cam, heightAt, (o) => fx.emit(30, o.pos.x, o.pos.y, o.pos.z, { c: [0xfff6e3, 0xd8d2c4, 0xa9a49b], s: 2.3, v: 10, up: 8, g: 1, l: 1.1, r: 2, grow: 2 }));
   sky.update(G.t, cam, iPos, fl.agl); grass?.update(cam, cam.position.y - heightAt(cam.position.x, cam.position.z), G.port || base()); if (Q.rich) props.soft.update(cam, props.cloud.position.x); terrain.update(cam.position, 1); snd.update(fl, on && input.v.gas, on && input.v.brake, wx.v);
   const dk = on ? smooth(0.08, 1, fl.load) * 0.92 : 0; hud.sight(fl.g > 0 ? dk : 0, fl.g > 0 ? 0 : dk);
   for (const r of ringM) {
@@ -449,10 +457,10 @@ function update(dt) {
     const q = r.i - G.R.k; r.g.visible = q < 6; r.g.scale.setScalar(r.r * (q ? 1 : 1 + Math.sin(G.t * 6) * 0.03)); r.m.opacity = q < 3 ? 1 : 0.45; r.m2.opacity = q < 3 ? 0.9 : 0.3; r.m.emissiveIntensity = q ? 0.35 : 1.15; if (!r.gold) { const c = q ? 0xff5a2c : 0xffd60a; if (r.c !== c) { r.c = c; r.m.color.set(c); r.m.emissive.set(c); } }
   }
   if (!on) return; const X = G.mode === 'rennen'; if (X) { const t = G.R.t, M = G.R.d.med, m = medal(G.R.d, t); hud.txt('clock', zeit(t)); hud.txt('soll', m ? `${MED[m]} bis ${zeit(M[3 - m])}` : 'Keine Medaille mehr'); if (G.sollM !== m) { G.sollM = m; $('soll').className = 'm' + m; } }
-  if ((apT += dt) > 0.1) { apT = 0; if (X) { G.port = null; G.approach = false; hoops.forEach((m) => { m.visible = false; m.material.opacity = 0; }); } else { approach(); pickNext(); } hints(); readouts(); }
-  if ((mapT += dt) > 0.08) { mapT = 0; hud.map(fl, X ? [rennM] : rings, G.next, G.big, base()); }
+  if ((apT += dt) > 0.1) { apT = 0; if (X) { G.port = null; G.approach = false; hoops.forEach((m) => { m.visible = false; m.material.opacity = 0; }); } else { approach(); pickNext(); } hints(); readouts(); if (G.on) rangliste(); }
+  if ((mapT += dt) > 0.08) { mapT = 0; hud.map(fl, X ? [rennM] : rings, G.next, G.big, base(), G.on ? mitflieger() : undefined); }
   if (G.big && (G.bigT -= dt) <= 0) bigMap(false);
-  cam.updateMatrixWorld(); const n = G.next, P = G.port, fly2 = !fl.grounded && !fl.dead;
+  cam.updateMatrixWorld(); if (G.on) andere.schilder(cam, fl.pos, !G.big); const n = G.next, P = G.port, fly2 = !fl.grounded && !fl.dead;
   hud.mark('mark-ring', n && fly2 ? v1.set(n.x, n.y, n.z) : null, v2, cam, '', n ? v1.distanceTo(fl.pos) : 0);
   hud.mark('mark-port', fly2 && P && G.portD < 1500 && G.portD > 380 && G.course < 0 ? v3.set(P.x, P.y + 12, P.z) : null, v2, cam, P?.name, G.portD);
 }
@@ -494,8 +502,108 @@ async function boot() {
   const hg = new THREE.TorusGeometry(13, 0.42, 6, 4).rotateZ(Math.PI / 4).scale(1.35, 0.85, 1);
   hoops = [...Array(6)].map(() => { const m = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; scene.add(m); return m; });
   home(); terrain.update(fl.pos, 1e9); await tick(94); if (!RENNEN?.start) { halle = new Halle(renderer); await tick(97); halle.stell(plane, fl.S); halle.update(0.016, 0, plane, fl, still); halle.render(innerWidth, innerHeight, { l: 0, r: 0, o: 0, u: 0 }); scene.add(plane.root); } // Garage vorbereiten, damit sie sofort aufgeht
-  effects(); orbit(); renderer.compile(scene, cam); G.state = 'menu'; zeig('start'); if (sessionStorage.getItem('air.offen')) { sessionStorage.removeItem('air.offen'); zeig('karten'); } const los = sessionStorage.getItem('air.los'); if (los) { sessionStorage.removeItem('air.los'); start(los); } else if (RENNEN) { const id = RENNEN.start; sessionStorage.setItem('air.rennen', JSON.stringify({ map: MAP.id })); id ? rennStart(id) : zeig('rennen'); } body.classList.remove('loading'); last = performance.now(); requestAnimationFrame(loop);
+  effects(); orbit(); renderer.compile(scene, cam); G.state = 'menu'; andere = new Andere(scene, $('schilder')); zeig('start'); const offen = sessionStorage.getItem('air.offen'); if (offen) { sessionStorage.removeItem('air.offen'); if (SEITEN.includes(offen)) zeig(offen); } const los = sessionStorage.getItem('air.los'); if (los) { sessionStorage.removeItem('air.los'); start(los); } else if (!onlineBeimLaden() && RENNEN) { const id = RENNEN.start; sessionStorage.setItem('air.rennen', JSON.stringify({ map: MAP.id })); id ? rennStart(id) : zeig('rennen'); } body.classList.remove('loading'); last = performance.now(); requestAnimationFrame(loop);
+}
+// ---------- Online ----------
+// Ein Raum mit 5 Ziffern. Der Server schickt bei jeder Änderung den ganzen Stand, hier wird nur gezeigt, was dort steht
+let andere, gesagt = 0, vorher = []; const WELTEN = Object.fromEntries(MAPS.map((m) => [m.id, m.name])), MODI = [['frei', 'Zusammen fliegen'], ['jagd', 'Punktejagd'], ['rennen', 'Rennen']];
+const wer = (id) => netz.d?.leute.find((p) => p.id === id);
+const netz = new Netz({
+  stand, pos: (d) => andere.pos(d), weg: rausAus,
+  bumm: (d) => { const p = wer(d.id); if (p && G.on && G.state === 'play' && !fl.dead && G.on.schutz <= 0) rums(p.name); },
+  stockt: (ja) => { G.netzT = ja ? 'Verbindung weg, ich versuche es wieder …' : ''; if (G.state === 'play') hud.feed(ja ? 'Verbindung weg, ich versuche es wieder' : 'Wieder verbunden', 'sm'); if (seite === 'raum') raum(); },
+  ruf: (d) => { const ich = d.id === netz.d?.ich.id, o = andere.ruf(d.id, d.i), p = wer(d.id); if (p && G.on && (ich || o)) hud.feed(`${ich ? 'Du' : p.name}: ${RUFE[d.i]}`, 'sm'); },
+});
+const ses = { get: () => { try { return JSON.parse(sessionStorage.getItem('air.online')); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem('air.online', JSON.stringify(v)) : sessionStorage.removeItem('air.online'); } catch {} } };
+const ichBin = () => netz.on && netz.sag({ t: 'flug', flug: set.plane, farbe: set.liv }), rums = (name) => { G.on.mit = name; fl.crash('stoss'); };
+const hash = (c) => history.replaceState(null, '', location.pathname + location.search + (c ? '#' + c : '')), codeVon = () => /^#([1-9]\d{4})$/.exec(location.hash)?.[1];
+const omsg = (t, err) => { $('omsg').textContent = t; $('omsg').className = err ? 'err' : ''; }, sperr = (an) => { $('orein').disabled = $('oneu').disabled = an; };
+function rein(code, key) { omsg('Verbinde …'); sperr(true); netz.auf(code, { name: set.name || '', flug: set.plane, farbe: set.liv, key }); }
+function online() { if (!$('oname').value) $('oname').value = set.name || ''; document.querySelector('#online .bild').style.backgroundImage = 'url(img/modus-online.jpg)'; }
+const merkName = () => { set.name = $('oname').value.trim(); save(); }; $('oname').onchange = merkName;
+$('ocode').oninput = () => { $('ocode').value = $('ocode').value.replace(/\D/g, ''); };
+$('oform').onsubmit = (e) => { e.preventDefault(); const c = $('ocode').value; merkName(); if (!/^[1-9]\d{4}$/.test(c)) { omsg('Der Code hat 5 Ziffern, zum Beispiel 25356.', 1); return $('ocode').focus(); } document.activeElement?.blur(); rein(c); };
+$('oneu').onclick = async () => { merkName(); omsg('Raum wird erstellt …'); sperr(true); try { rein(await neuerRaum()); } catch (c) { sperr(false); omsg(GRUND[c] || GRUND[0], 1); } };
+// Wir sind nicht mehr im Raum. c = Nummer vom Server, undefined = selbst gegangen
+function rausAus(c) {
+  const t = c === undefined ? '' : GRUND[c] ?? GRUND[0]; raumLeer(); sperr(false);
+  if (MAP.id !== EIGENE) { sessionStorage.setItem('air.offen', 'online'); if (t) sessionStorage.setItem('air.omsg', t); return heim(); }
+  try { sessionStorage.removeItem('air.rennen'); } catch {} G.state = 'menu'; zeig('online'); omsg(t, !!t);
+}
+function raumLeer() { ses.set(null); hash(); vorher = []; gesagt = 0; G.netzT = ''; if (G.on) rundeAus(); }
+function verlassen() { netz.zu(true); rausAus(); }
+function raumWeg() { if (!netz.on) return; netz.zu(true); raumLeer(); }
+function stand(d) {
+  const r = d.r, ich = d.ich, dabei = ich.platz >= 0; ses.set({ code: r.code, key: d.key }); if (codeVon() !== r.code) hash(r.code); sperr(false); omsg('');
+  if (G.on) { for (const p of d.leute) if (p.id !== ich.id && !vorher.some((q) => q.id === p.id)) hud.feed(`${p.name} ist da`, 'sm'); for (const p of vorher) if (!d.leute.some((q) => q.id === p.id)) hud.feed(`${p.name} ist gegangen`, 'sm'); } vorher = d.leute;
+  if (G.on && (!dabei || G.on.runde !== r.runde || r.phase === 'lobby')) rundeAus();
+  if (dabei && r.phase !== 'lobby') {
+    if (MAP.id !== r.welt) { try { sessionStorage.setItem('air.rennen', JSON.stringify({ map: r.welt })); } catch {} netz.on = false; body.classList.add('loading'); return location.reload(); }
+    if (!ich.bereit && gesagt !== r.runde) { gesagt = r.runde; netz.sag({ t: 'bereit', runde: r.runde }); }
+    if (r.phase === 'flug' && !G.on && ich.ziel === null) rundeAn(d);
+  }
+  if (G.on) andere.setze(d.leute, ich.id, r.modus === 'rennen'); if (seite === 'raum') raum(); else if (!G.on && (seite === 'online' || seite === 'start')) zeig('raum'); else if (!G.on) menu();
+}
+function rundeAn(d) {
+  const r = d.r, n = AIRPORTS.length, reihen = Math.ceil((Math.max(...d.leute.map((p) => p.platz)) + 1) / n), platz = d.ich.platz; G.state = 'menu'; body.classList.add('online');
+  // Jeder auf einem anderen Flughafen. Gibt es mehr Leute als Flughäfen, steht der Nächste 45 m dahinter
+  G.on = { runde: r.runde, modus: r.modus, start: r.start, platz, hafen: AIRPORTS[platz % n], vor: (reihen - 1 - Math.floor(platz / n)) * 45, schutz: 4, funk: 0 };
+  if (r.modus === 'rennen') return rennStart(r.strecke, G.on);
+  start(r.modus, G.on); wx.set('klar', true); wx.new = false; clock = 9.5; for (let s = Math.min(3000, (netz.jetzt - r.start) / 1000); s > 0; s--) clock = (clock + (1 / 30) * (clock > 21.3 || clock < 4.8 ? 2 : 1)) % 24; light(); // gleiche Tageszeit für alle
+  hud.feed(`Du startest: ${G.on.hafen.name}`, 'sm');
+}
+function rundeAus() {
+  const X = G.mode === 'rennen'; andere.leer(); G.on = null; body.classList.remove('online'); $('rufe').hidden = $('rang').hidden = true; play(false); G.state = 'menu';
+  if (X) rennWeg(); else { G.mode = 'frei'; wx.set(set.wet, true); wx.new = false; clock = TIMES[set.tod]?.h ?? 9.5; light(); rings.forEach((_, i) => resetRings(i)); } hud.hideLanding(); $('ziele').classList.remove('on'); home(); if (netz.on) zeig('raum');
+}
+// Wie weit bin ich? Punkte, oder Ringe und der Weg bis zum nächsten
+const wert = () => { const R = G.R; if (G.mode === 'jagd') return G.score; if (!R) return 0; const n = R.rs[R.k]; return n ? R.k + 0.99 * (1 - clamp(Math.hypot(n.x - fl.pos.x, n.y - fl.pos.y, n.z - fl.pos.z) / R.d.gap, 0, 1)) : R.k; };
+// 10 Mal pro Sekunde sagen, wo ich bin. Steht man still, reichen 2 Mal
+function funk(sofort, dt = 0) {
+  if (!G.on) return; const P = G.state !== 'play', still = P || (fl.grounded && fl.speed < 1); if (G.mode === 'jagd' && G.state !== 'over' && netz.jetzt > G.on.start + 300e3) return finish();
+  if (!sofort && (G.on.funk += dt) < (still ? 0.5 : 0.1)) return; G.on.funk = 0; netz.sag(paket(netz.jetzt, fl, input.v, { pause: P, schutz: G.on.schutz > 0 }, wert()));
+}
+const mitflieger = () => [...andere.l.values()].filter((o) => !o.neu && !o.tot).map((o) => { v1.set(0, 0, -1).applyQuaternion(o.q); return { x: o.pos.x, z: o.pos.z, h: Math.atan2(v1.x, -v1.z), c: FARBEN[o.p.nr] }; });
+function rangliste() {
+  const d = netz.d, m = G.on.modus; if (!d) return; const L = d.leute.filter((p) => p.platz >= 0).map((p) => ({ p, w: p.id === d.ich.id ? wert() : andere.l.get(p.id)?.wert || 0 })); if (m === 'rennen') L.sort((a, b) => (a.p.ziel ?? 1e9) - (b.p.ziel ?? 1e9) || b.w - a.w); else if (m === 'jagd') L.sort((a, b) => b.w - a.w);
+  const k = L.map(({ p, w }) => `${p.nr}${p.name}${p.weg}${p.ziel}${m === 'frei' ? '' : Math.floor(w)}`).join('|'); $('rang').hidden = false; if (G.on.rk === k) return; G.on.rk = k;
+  $('rang').replaceChildren(...L.map(({ p, w }, i) => { const e = el('p', undefined, (p.id === d.ich.id ? 'ich' : '') + (p.weg ? ' fort' : '')), f = el('i'); f.style.background = FARBEN[p.nr]; e.append(el('em', m === 'frei' ? '' : String(i + 1)), f, el('span', p.name), el('b', m === 'frei' ? '' : m === 'jagd' ? num(Math.round(w)) : p.ziel !== null ? zeit(p.ziel / 1000) : String(Math.floor(w)))); return e; }));
+}
+// Raumseite: links Code und Auswahl, rechts die Leute oder das Ergebnis
+function raum() {
+  const d = netz.d; if (!d) return; const r = d.r, ich = d.ich, host = ich.id === r.host, L = r.phase === 'lobby', X = r.modus === 'rennen', S = RACES.find((q) => q.id === r.strecke), wo = X ? S.name : WELTEN[r.karte], sag = (o) => netz.sag({ t: 'wahl', ...o });
+  document.querySelector('#raum .bild').style.backgroundImage = `url(img/${X ? 'rennen-' + r.strecke : 'karte-' + r.karte}.jpg)`; $('rnr').textContent = r.code; $('rwahl').hidden = !host || !L;
+  $('rlos').hidden = !host || r.phase === 'laden'; $('rlos').textContent = L ? (r.erg ? 'Nächste Runde starten' : 'Runde starten') : 'Runde für alle beenden'; $('rlos').classList.toggle('zart', !L); $('rzu').hidden = !host; $('rzu').textContent = r.zu ? 'Raum wieder öffnen' : 'Raum abschliessen';
+  if (host && L) {
+    const wahl = (id, l, cur, f) => $(id).replaceChildren(...l.map(([v, t]) => { const b = el('button', t, v === cur ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-pressed', v === cur); b.onclick = () => f(v); return b; }));
+    wahl('rmod', MODI, r.modus, (modus) => sag({ modus })); $('rkt').textContent = X ? 'Strecke' : 'Karte'; if (X) wahl('rkar', RACES.map((q) => [q.id, q.name]), r.strecke, (strecke) => sag({ strecke })); else wahl('rkar', MAPS.map((m) => [m.id, m.name]), r.karte, (karte) => sag({ karte }));
+    wahl('rmax', [2, 3, 4, 5, 6, 7, 8].filter((n) => n >= d.leute.length).map((n) => [n, String(n)]), r.max, (max) => sag({ max }));
+  }
+  const fehlt = d.leute.filter((p) => p.platz >= 0 && !p.bereit).map((p) => p.name), modus = MODI.find((m) => m[0] === r.modus)[1]; let t = `${modus}, ${wo}.`;
+  if (G.netzT) t = G.netzT; else if (L) t = host ? { frei: 'Zusammenstösse sind an, also Abstand halten.', jagd: '5 Minuten, wer holt am meisten? Zusammenstösse sind an.', rennen: 'Alle fliegen den F-16. Die anderen sind Geister, man fliegt hindurch.' }[r.modus] : `${modus}, ${wo}. ${wer(r.host)?.name} startet die Runde.`;
+  else if (r.phase === 'laden') t = `Gleich geht es los. Warte auf ${fehlt.join(', ') || 'den Start'} …`; else if (ich.platz < 0) t = 'Das Rennen läuft schon. Bei der nächsten Runde bist du dabei.'; else if (ich.ziel !== null) t = X ? `Im Ziel mit ${zeit(ich.ziel / 1000)}! Warte auf die anderen …` : 'Fertig! Warte auf die anderen …';
+  if (L && r.zu && !G.netzT) t += ' Der Raum ist abgeschlossen, niemand kann dazukommen.'; $('rinfo').textContent = t;
+  const e = L ? r.erg : null, liste = e?.liste || [], rest = d.leute.filter((p) => !liste.some((q) => q.id === p.id)); $('rtitel').textContent = e ? 'Ergebnis: ' + (e.modus === 'rennen' ? RACES.find((q) => q.id === e.strecke).name : 'Punktejagd') : `Im Raum: ${d.leute.length} von ${r.max}`;
+  const zeile = (p, q, platz) => {
+    const da = wer(p.id), b = el('div', undefined, 'person' + (p.id === ich.id ? ' ich' : '') + (!da || da.weg ? ' fort' : '')), f = el('i', platz ? String(platz) : ''), s = el('span'); f.style.background = FARBEN[p.nr];
+    s.append(el('b', p.name), el('small', [p.id === ich.id && 'Du', p.id === r.host && 'Host', !q && SPECS[X ? 'f16' : p.flug]?.name, da ? da.weg && 'Verbindung weg' : 'gegangen'].filter(Boolean).join(', '))); b.append(f, s);
+    const w = q ? (q.wert === null ? 'nicht im Ziel' : e.modus === 'rennen' ? zeit(q.wert / 1000) : num(q.wert)) : p.ziel !== null ? (X ? zeit(p.ziel / 1000) : num(p.ziel)) : ''; if (w) b.append(el('strong', w));
+    if (host && p.id !== ich.id && da) { const k = el('button', 'Raus', 'plain'); k.type = 'button'; k.setAttribute('aria-label', `${p.name} aus dem Raum nehmen`); k.onclick = () => netz.sag({ t: 'raus', id: p.id }); b.append(k); } return b;
+  };
+  $('rleute').replaceChildren(...liste.map((q, i) => zeile(q, q, i + 1)), ...rest.map((p) => zeile(p)));
+}
+$('rlos').onclick = () => netz.sag({ t: netz.d?.r.phase === 'lobby' ? 'los' : 'stopp' }); $('rzu').onclick = () => netz.sag({ t: 'wahl', zu: !netz.d?.r.zu }); $('rraus').onclick = verlassen;
+$('rlink').onclick = async () => { const u = location.origin + location.pathname + '#' + netz.d.r.code, teil = input.touch && navigator.share; let ok = true; try { if (teil) await navigator.share({ title: 'Volaro', text: 'Flieg mit mir in Volaro!', url: u }); else await navigator.clipboard.writeText(u); } catch { ok = false; } $('rlink').textContent = ok ? (teil ? 'Geteilt' : 'Kopiert') : u.replace(/^https?:\/\//, ''); setTimeout(() => { $('rlink').textContent = 'Link kopieren'; }, ok ? 1800 : 8000); };
+const rufe = (i) => { netz.sag({ t: 'ruf', i }); $('rufe').hidden = true; document.activeElement?.blur(); };
+$('rufe').replaceChildren(...RUFE.map((t, i) => { const b = el('button', t); b.type = 'button'; b.prepend(el('kbd', String(i + 1))); b.onclick = () => rufe(i); return b; })); $('bruf').onclick = () => { $('rufe').hidden = !$('rufe').hidden; $('bruf').blur(); };
+addEventListener('keydown', (e) => { const n = /^(?:Digit|Numpad)([1-6])$/.exec(e.code); if (n && G.on && G.state === 'play' && !e.repeat && !input.action(e.code)) rufe(n[1] - 1); });
+addEventListener('hashchange', () => { const c = codeVon(); if (c && c !== netz.d?.r.code && G.state === 'menu') { if (netz.on) verlassen(); hash(c); $('ocode').value = c; geh('online'); } });
+// Nach dem Laden: zurück in den Raum (Kartenwechsel, F5) oder einem Link folgen. true = übernimmt die Startseite
+function onlineBeimLaden() {
+  const s = ses.get(), c = codeVon(), m = sessionStorage.getItem('air.omsg'); if (m) { sessionStorage.removeItem('air.omsg'); zeig('online'); omsg(m, 1); }
+  if (s && (!c || c === s.code)) { zeig('online'); $('ocode').value = s.code; rein(s.code, s.key); return true; }
+  if (c) { ses.set(null); $('ocode').value = c; zeig('online'); omsg(`Raum ${c}: Gib dir einen Namen und tritt bei.`); return true; } return false;
 }
 // Nur auf dem eigenen PC: Zugriff für die automatischen Tests
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.air = { zeig, get halle() { return halle; }, choose, craft, snd, get plane() { return plane; }, G, fl, input, cam, renderer, update, render: draw, quality, Q, start, sync, camera, AIRPORTS, heightAt, set, wx, get storm() { return storm; }, get sky() { return sky; }, get life() { return life; }, time: (h) => { clock = h; light(); }, get clock() { return clock; }, rennStart, rennSetz, rennZiel, get rings() { return rings; }, get props() { return props; }, get terrain() { return terrain; }, get ratio() { return ratio; } };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.air = { zeig, get halle() { return halle; }, choose, craft, snd, get plane() { return plane; }, G, fl, input, cam, renderer, update, render: draw, quality, Q, start, sync, camera, AIRPORTS, heightAt, set, wx, get storm() { return storm; }, get sky() { return sky; }, get life() { return life; }, time: (h) => { clock = h; light(); }, netz, get andere() { return andere; }, get clock() { return clock; }, rennStart, rennSetz, rennZiel, get rings() { return rings; }, get props() { return props; }, get terrain() { return terrain; }, get ratio() { return ratio; } };
 boot().catch((e) => { console.error(e); document.querySelector('#load span').textContent = 'Das hat nicht geklappt. Lade die Seite neu. Falls es bleibt: Der Browser braucht WebGL (Hardwarebeschleunigung an).'; });

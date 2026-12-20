@@ -22,7 +22,7 @@ export class Flight {
     this.pos.set(x, y, z); this.q.setFromAxisAngle(Y, -hdg * DEG).multiply(Q.setFromAxisAngle(A.set(1, 0, 0), pitch)); this.axes(); this.speed = speed; this.vel.copy(this.f).multiplyScalar(speed);
     this.pr = this.rr = this.loopA = this.rollA = this.air = 0; this.dead = false; this.touch = null; this.grounded = speed < 1; this.hist.length = 0; this.lock = 0.4; this.calm();
   }
-  park(a) { this.place(a.x - a.dx * (a.len / 2 - 30), a.y + this.S.gear, a.z - a.dz * (a.len / 2 - 30), a.h, 0); }
+  park(a, vor = 0) { const l = a.len / 2 - 30 - vor; this.place(a.x - a.dx * l, a.y + this.S.gear, a.z - a.dz * l, a.h, 0); } // vor = so weit vor dem Bahnanfang
   rot(axis, ang) { this.q.multiply(Q.setFromAxisAngle(axis, ang)); }
   world(ang) { this.q.premultiply(Q.setFromAxisAngle(Y, ang)); }
 

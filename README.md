@@ -1,6 +1,6 @@
 # Volaro
 
-Ein kostenloses 3D-Flugspiel für den Browser: 9 Flugzeuge, 3 Welten und 5 Rennstrecken auf Zeit.
+Ein kostenloses 3D-Flugspiel für den Browser: 9 Flugzeuge, 3 Welten, 5 Rennstrecken auf Zeit und ein Online-Modus für 2 bis 8 Leute mit Raumcode.
 
 **[Jetzt spielen](https://volarosky.github.io/)**
 

@@ -40,7 +40,7 @@ export class Hud {
       if (p.kind === 'hof') continue; const g = p.kind === 'dorf' ? 24 : 30, a = -p.h * DEG; k.save(); k.translate(P(p.x), P(p.z)); k.rotate(a); for (let u = -p.r; u < p.r; u += g) for (let v = -p.r; v < p.r; v += g) if (Math.hypot(u + g / 2, v + g / 2) < p.r - 16) { k.fillStyle = p.kind === 'dorf' ? '#b5483a' : (u / g + v / g) % 2 ? '#e8ebee' : '#aebac4'; k.fillRect(u * F + 0.7, v * F + 0.7, g * F * 0.68, g * F * 0.68); } k.restore();
     }
   }
-  map(st, rings, next, big, home) {
+  map(st, rings, next, big, home, leute = []) {
     const cv = $('mm'), px = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)) || 256, k = this.mm; if (cv.width !== px) cv.width = cv.height = px;
     const S = cv.clientWidth || 168, z = px / S, span = big ? 9800 : 3000, sc = S / span, cx = big ? 0 : st.pos.x, cz = big ? 0 : st.pos.z, X = (x) => (x - cx) * sc + S / 2, Z = (v) => (v - cz) * sc + S / 2, bs = this.base.width / SIZE;
     k.setTransform(z, 0, 0, z, 0, 0); k.imageSmoothingQuality = 'high'; k.fillStyle = 'rgb(22,104,150)'; k.fillRect(0, 0, S, S);
@@ -56,6 +56,7 @@ export class Hud {
     const label = (n, x, y, dx, dy, bg, fg, must) => { const w = k.measureText(n).width + 10, h = fs + 7; let b = null; for (const [u, v] of [[0, dy + h / 2 + 3], [0, -dy - h / 2 - 3], [dx + w / 2 + 4, 0], [-dx - w / 2 - 4, 0]]) { const q = [x + u - w / 2, y + v - h / 2, x + u + w / 2, y + v + h / 2]; if (free(q)) { b = q; break; } } if (!b) { if (!must) return; const q = clamp(x, w / 2 + 3, S - w / 2 - 3), t = clamp(y + dy + h / 2 + 3, h / 2 + 3, S - h / 2 - 3); b = [q - w / 2, t - h / 2, q + w / 2, t + h / 2]; } boxes.push(b); if (bg) { k.fillStyle = bg; k.beginPath(); k.roundRect(b[0], b[1], w, h, 5); k.fill(); } else { k.strokeStyle = 'rgba(10,18,24,.75)'; k.lineWidth = 3; k.lineJoin = 'round'; k.strokeText(n, b[0] + 5, y = (b[1] + b[3]) / 2 + 0.5); } k.fillStyle = fg; k.fillText(n, b[0] + 5, (b[1] + b[3]) / 2 + 0.5); };
     k.font = `800 ${fs}px Archivo, sans-serif`; for (const a of AIRPORTS) { const x = X(a.x), y = Z(a.z); if (S < 130 || x < 0 || y < 0 || x > S || y > S) continue; const l = Math.max(big ? 11 : 9, (a.len / 2) * sc); label(a.name, x, y, Math.abs(a.dx) * l + 3, Math.abs(a.dz) * l + 3, a === home ? '#0072fe' : 'rgba(14,17,20,.86)', '#fff', big); }
     if (big) { k.font = `650 ${fs - 1}px Archivo, sans-serif`; for (const p of PLACES) if (p.kind === 'stadt' || p.kind === 'metro') label(p.name, X(p.x), Z(p.z), p.r * sc, p.r * sc, null, '#fff'); }
+    for (const o of leute) { const x = clamp(X(o.x), 6, S - 6), y = clamp(Z(o.z), 6, S - 6); k.save(); k.translate(x, y); k.rotate(o.h); k.fillStyle = o.c; k.strokeStyle = '#12181d'; k.lineWidth = 1.8; k.lineJoin = 'round'; k.beginPath(); k.moveTo(0, -7.5); k.lineTo(5.5, 6); k.lineTo(0, 3); k.lineTo(-5.5, 6); k.closePath(); k.stroke(); k.fill(); k.restore(); }
     k.save(); k.translate(fx, fy); k.rotate(st.heading * DEG); k.scale(big ? 1.15 : 1, big ? 1.15 : 1); k.fillStyle = '#facc15'; k.strokeStyle = '#12181d'; k.lineWidth = 2; k.lineJoin = 'round';
     k.beginPath(); k.moveTo(0, -10); k.lineTo(7, 8); k.lineTo(0, 4); k.lineTo(-7, 8); k.closePath(); k.stroke(); k.fill(); k.restore();
   }

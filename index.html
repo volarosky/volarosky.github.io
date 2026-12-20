@@ -54,6 +54,7 @@
   <div id="map" class="card"><canvas id="mm" width="256" height="256"></canvas></div>
   <div id="mark-ring" class="mark"><i></i><span></span></div>
   <div id="mark-port" class="mark port"><i></i><span></span></div>
+  <div id="schilder"></div><div id="rang" class="card" hidden></div>
   <div id="feed"></div>
   <div id="hint"></div>
   <div id="land"></div>
@@ -64,7 +65,9 @@
   <div id="stick"><i></i></div>
   <button id="tgas">Gas</button><button id="tbrk">Bremse</button><button id="troll">Rolle</button>
 </div>
+<div id="rufe" hidden></div>
 <div id="btns">
+  <button id="bruf" title="Den anderen etwas zurufen (Tasten 1 bis 6)">Rufen</button>
   <button id="bskip" aria-label="Nächster Song" title="Nächster Song"><svg><use href="#i-next"/></svg></button>
   <button id="bsnd" aria-label="Ton an/aus" title="Ton an/aus"><svg><use href="#i-on"/></svg></button>
   <button id="bpause" title="Pause und Menü (Esc)"><svg><use href="#i-menu"/></svg>Menü</button>
@@ -74,7 +77,7 @@
   <header id="leiste">
     <div id="brand"><i></i>Volaro</div>
     <button id="zurueck" hidden><svg><use href="#i-back"/></svg>Zurück</button>
-    <nav id="nav"><button data-s="start">Fliegen</button><button data-s="rennen">Rennen</button><button data-s="hangar">Hangar</button><button data-s="karten">Karte</button><button data-s="settings">Einstellungen</button></nav>
+    <nav id="nav"><button data-s="start">Fliegen</button><button data-s="rennen">Rennen</button><button data-s="online">Online</button><button data-s="hangar">Hangar</button><button data-s="karten">Karte</button><button data-s="settings">Einstellungen</button></nav>
   </header>
 
   <div id="load"><i id="loadbild"></i><div><h1>Volaro</h1><i class="lauf"><i></i></i><span>Welt wird gebaut …</span></div></div>
@@ -85,12 +88,13 @@
       <button id="free" class="kachel haupt"><i class="foto"></i><span><b>Freiflug</b><small>Ohne Zeitlimit</small></span></button>
       <button id="hunt" class="kachel"><i class="foto"></i><span><b>Punktejagd</b><small>5 Minuten, Rekord <q id="best">0</q></small></span></button>
       <button id="torenn" class="kachel"><i class="foto"></i><span><b>Rennen</b><small></small></span></button>
+      <button id="toonl" class="kachel"><i class="foto"></i><span><b>Online</b><small>Mit Freunden, ohne Login</small></span></button>
     </div>
   </section>
 
   <section id="pause" hidden>
     <div class="tafel"><h1>Pause</h1><p id="pinfo"></p><div id="pmed" class="zeiten"></div>
-      <button class="knopf" id="pweiter">Weiterfliegen</button><button class="knopf zart" id="pneu">Neu starten</button><button class="knopf zart" id="phang">Flugzeug wechseln</button><button class="knopf zart" id="pstr">Andere Strecke</button><button class="knopf zart" id="pset">Einstellungen</button><button class="knopf zart" id="pmenu">Hauptmenü</button></div>
+      <button class="knopf" id="pweiter">Weiterfliegen</button><button class="knopf zart" id="praum">Raum ansehen</button><button class="knopf zart" id="pneu">Neu starten</button><button class="knopf zart" id="phang">Flugzeug wechseln</button><button class="knopf zart" id="pstr">Andere Strecke</button><button class="knopf zart" id="pset">Einstellungen</button><button class="knopf zart" id="pmenu">Hauptmenü</button></div>
   </section>
 
   <section id="erg" hidden><div class="tafel"><p id="ename"></p><h1 id="ezahl"></h1><em id="emed" class="med"></em><p id="etext"></p><div id="ezeiten" class="zeiten"></div>
@@ -100,6 +104,23 @@
     <i class="bild"></i>
     <div class="info"><em id="rstufe"></em><h1 id="rname"></h1><p id="rtext"></p><div class="fakten" id="rfakt"></div><div id="rzeiten" class="zeiten"></div><button class="knopf" id="rstart">Rennen starten</button><p class="klein">Immer mit dem F-16 Falcon. Verpasst du einen Ring, geht es zurück zum letzten, und die Uhr läuft weiter.</p></div>
     <div class="streifen" id="strecken"></div>
+  </section>
+
+  <section id="online" class="buehne" hidden>
+    <i class="bild"></i>
+    <div class="info"><h1>Online</h1><p>Flieg mit bis zu 7 Freunden. Ohne Anmeldung, ihr braucht nur den gleichen Raumcode.</p>
+      <label class="feld">Dein Name<input id="oname" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Leer = Pilot und eine Zahl"></label>
+      <form id="oform"><label class="feld">Raumcode<input id="ocode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="5 Ziffern"></label><button class="knopf" id="orein">Beitreten</button></form>
+      <button class="knopf zart" id="oneu">Neuen Raum erstellen</button><p id="omsg" role="status"></p>
+      <p class="klein">Nimm nicht deinen echten Namen. Alle im Raum können ihn sehen.</p></div>
+  </section>
+
+  <section id="raum" class="buehne" hidden>
+    <i class="bild"></i>
+    <div class="info"><div id="rcode"><span>Raumcode</span><b id="rnr"></b><button class="knopf zart klein" id="rlink">Link kopieren</button></div>
+      <div id="rwahl"><h2>Modus</h2><div id="rmod" class="pick"></div><h2 id="rkt"></h2><div id="rkar" class="pick"></div><h2>Höchstens so viele Leute</h2><div id="rmax" class="pick"></div></div>
+      <p id="rinfo" role="status"></p><button class="knopf" id="rlos"></button><button class="knopf zart" id="rzu"></button><button class="knopf zart" id="rraus">Raum verlassen</button></div>
+    <div id="rtafel"><h2 id="rtitel"></h2><div id="rleute"></div></div>
   </section>
 
   <section id="karten" class="buehne" hidden>
@@ -141,6 +162,7 @@
     <div class="tab" id="t-info">
       <h2>Über das Spiel</h2><p>Volaro ist ein kostenloses Hobby-Projekt. Dein Pilot heisst Pico und ist ein Papageitaucher.</p>
       <h2>Daten</h2><p>Keine Anmeldung, keine Werbung, keine Cookies. Rekorde und Einstellungen bleiben nur in deinem Browser. Die Seite liegt bei GitHub Pages. GitHub sieht beim Laden, wie jeder Webserver, deine IP-Adresse.</p>
+      <h2>Online spielen</h2><p>Nur wenn du einem Raum beitrittst: Dein gewählter Name, dein Flugzeug und seine Position gehen über einen Server von Cloudflare an die Leute im Raum. Cloudflare sieht dabei deine IP-Adresse, die anderen Spieler sehen sie nicht. Sind alle weg, wird der Raum nach etwa einer Minute gelöscht.</p>
       <h2>Flugzeuge</h2><p>Die Modelle sind selbst gebaut. Die Namen echter Flugzeuge gehören ihren Herstellern. Das Spiel hat nichts mit ihnen zu tun.</p>
       <h2>Technik</h2><p>3D mit three.js (MIT-Lizenz), Schrift Archivo (SIL Open Font License).</p>
     </div>
