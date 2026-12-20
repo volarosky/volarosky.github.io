@@ -1,0 +1,18 @@
+// Alle Flugzeuge. Tempo in m/s: brake (Landeanflug), cruise, boost (Vollgas), lift (Abheben).
+// g = wie viel G das Flugzeug fliegen kann, gt = ab wann es dem Piloten zu viel wird, spin = Rollrate der Fassrolle (rad/s),
+// resp = wie schnell es auf die Tasten reagiert, wob = wie stark Böen es schütteln, acc = Schub am Boden.
+// real: Länge, Spannweite (m), Höchsttempo (km/h), ungefähre Werte. k = Grösse im Spiel. Das Tempo im Spiel ist gestaucht, sonst wäre die Insel zu klein.
+export const SPECS = {
+  moewe: { name: 'Möwe', kind: 'basis', text: 'Der Allrounder von Pico. Verzeiht fast alles.', brake: 35, cruise: 64, boost: 108, lift: 36, g: 10, gt: 5, pitch: 1, roll: 1, spin: 4.4, resp: 7, wob: 1, acc: 17, half: 5.4, gear: 1.42, view: 1, eye: [2.1, 0.3], len: 8.8, span: 11.7 },
+  hummel: { name: 'Hummel', kind: 'basis', text: 'Doppeldecker: langsam, aber dreht auf dem Teller.', brake: 28, cruise: 50, boost: 84, lift: 29, g: 10, gt: 5, pitch: 1.22, roll: 1.2, spin: 5, resp: 8, wob: 1.25, acc: 16, half: 4.2, gear: 1.55, view: 0.92, eye: [1.14, 0], len: 6.9, span: 9 },
+  flitz: { name: 'Flitz', kind: 'basis', text: 'Rennflieger: der schnellste mit Propeller.', brake: 40, cruise: 80, boost: 132, lift: 42, g: 10, gt: 5.5, pitch: 1.05, roll: 1.35, spin: 5.2, resp: 8, wob: 0.9, acc: 20, half: 4.1, gear: 1.5, view: 0.98, eye: [1.3, 0.3], len: 9, span: 8.8 },
+  pc24: { name: 'Pilatus PC-24', kind: 'privat', text: 'Privatjet aus der Schweiz, landet auch auf kurzen Pisten.', brake: 43, cruise: 105, boost: 160, lift: 44, g: 5.6, gt: 5, pitch: 0.85, roll: 0.75, spin: 3.1, resp: 4.5, wob: 0.75, acc: 21, half: 8, gear: 1.9, view: 1.5, eye: [1.35, 5.4], real: [16.9, 17, 815], jet: 1 },
+  g650: { name: 'Gulfstream G650', kind: 'privat', text: 'Grosser Langstreckenjet. Gleitet ruhig, dreht gemütlich.', brake: 47, cruise: 118, boost: 178, lift: 49, g: 4.8, gt: 5, pitch: 0.72, roll: 0.58, spin: 2.6, resp: 3.5, wob: 0.55, acc: 21, half: 11.4, gear: 2.2, view: 2.05, eye: [1.75, 9.4], real: [30.4, 30.4, 980], k: 0.8, jet: 1 },
+  b2: { name: 'B-2 Spirit', kind: 'bomber', text: 'Tarnkappenbomber ohne Rumpf und Leitwerk. Ein fliegender Flügel.', brake: 45, cruise: 110, boost: 168, lift: 47, g: 4.6, gt: 5, pitch: 0.68, roll: 0.55, spin: 2.4, resp: 3, wob: 0.5, acc: 20, half: 17.2, gear: 1.9, view: 2.35, eye: [2, 4.6], real: [21, 52.4, 1010], k: 0.7, jet: 1 },
+  f16: { name: 'F-16 Falcon', kind: 'kampf', text: 'Klein, leicht und extrem wendig.', brake: 49, cruise: 148, boost: 235, lift: 51, g: 9.2, gt: 7, pitch: 1.1, roll: 1.6, spin: 5.6, resp: 8, wob: 0.7, acc: 32, half: 4.7, gear: 1.95, view: 1.2, eye: [1.3, 3.6], real: [15, 10, 2120], jet: 2 },
+  f18: { name: 'F/A-18 Hornet', kind: 'kampf', text: 'Zwei Triebwerke und sehr stabil im Langsamflug.', brake: 44, cruise: 138, boost: 218, lift: 47, g: 8.4, gt: 7, pitch: 1.15, roll: 1.35, spin: 5, resp: 7, wob: 0.65, acc: 31, half: 5.8, gear: 1.95, view: 1.3, eye: [1.4, 4.4], real: [17.1, 12.3, 1915], jet: 2 },
+  f22: { name: 'F-22 Raptor', kind: 'kampf', text: 'Der Schnellste hier, mit Tarnkappenform.', brake: 50, cruise: 156, boost: 250, lift: 52, g: 9.6, gt: 7.2, pitch: 1.2, roll: 1.5, spin: 5.4, resp: 8, wob: 0.6, acc: 35, half: 6.5, gear: 2, view: 1.42, eye: [1.45, 5.2], real: [18.9, 13.6, 2410], jet: 2 },
+};
+export const KINDS = { basis: 'Basis', privat: 'Privatjet', bomber: 'Bomber', kampf: 'Kampfjet' };
+// Balken im Hangar, 0 bis 1
+export const bars = (s) => [['Tempo', s.boost / 250], ['Wendigkeit', Math.min(1, (Math.min(s.pitch, ((s.g - 1) * 14) / s.cruise) / 1.22) * 0.6 + (s.roll / 1.6) * 0.4)], ['Schub', s.acc / 35], ['Ruhe im Sturm', Math.min(1, 1.2 - s.wob * 0.8)]];
