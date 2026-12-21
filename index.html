@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Volaro</title>
-<meta name="description" content="Kostenloses 3D-Flugspiel im Browser: 9 Flugzeuge, 3 Welten und 5 Rennstrecken auf Zeit.">
+<meta name="description" content="Free 3D flying game in your browser: 9 planes, 3 worlds and 5 timed race tracks.">
 <meta name="theme-color" content="#0a0a0a">
-<meta property="og:title" content="Volaro"><meta property="og:description" content="Kostenloses 3D-Flugspiel im Browser: 9 Flugzeuge, 3 Welten und 5 Rennstrecken auf Zeit."><meta property="og:type" content="website"><meta property="og:image" content="https://volarosky.github.io/img/teilen.jpg"><meta property="og:url" content="https://volarosky.github.io/"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Volaro"><meta property="og:description" content="Free 3D flying game in your browser: 9 planes, 3 worlds and 5 timed race tracks."><meta property="og:type" content="website"><meta property="og:image" content="https://volarosky.github.io/img/teilen.jpg"><meta property="og:url" content="https://volarosky.github.io/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/pico.svg" type="image/svg+xml"><link rel="icon" href="img/pico-32.png" sizes="32x32"><link rel="apple-touch-icon" href="img/pico-180.png">
 <link rel="preload" href="img/schrift/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -36,19 +36,19 @@
 <div id="fade"></div>
 
 <div id="hud" aria-hidden="true">
-  <div id="score" class="card"><div><b id="pts">0</b><small id="ptsl">Punkte</small></div><span id="combo"></span><i id="cbar"><i></i></i></div>
+  <div id="score" class="card"><div><b id="pts">0</b><small id="ptsl">Points</small></div><span id="combo"></span><i id="cbar"><i></i></i></div>
   <div id="sky" class="card">
     <svg id="wico"><use href="#w-klar"/></svg>
-    <div id="when"><b id="time">12:00</b><span id="wname">Klar</span></div>
+    <div id="when"><b id="time">12:00</b><span id="wname">Clear</span></div>
     <div id="wind"><svg><use href="#i-arrow"/></svg><span id="wkm">0</span></div>
     <i id="band"><i></i></i>
   </div>
   <div id="uhr"><div id="clock"></div><div id="soll"></div><div id="delta"></div></div><div id="los"></div><div id="ziele" class="card"></div>
   <div id="dials" class="card">
     <div class="dial" id="d-spd"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><b id="spd">0</b><small>km/h</small></div>
-    <div class="dial" id="d-alt"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><b id="alt">0</b><small>Meter</small></div>
-    <div class="dial" id="d-g"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><b id="gf">1.0</b><small>G-Kraft</small></div>
-    <div class="dial" id="d-diz"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><svg class="ico"><use href="#i-spin"/></svg><small>Schwindel</small></div>
+    <div class="dial" id="d-alt"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><b id="alt">0</b><small>metres</small></div>
+    <div class="dial" id="d-g"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><b id="gf">1.0</b><small>G-force</small></div>
+    <div class="dial" id="d-diz"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" pathLength="100"/><circle cx="32" cy="32" r="27" pathLength="100"/></svg><svg class="ico"><use href="#i-spin"/></svg><small>Dizzy</small></div>
   </div>
   <em id="mode"></em>
   <div id="map" class="card"><canvas id="mm" width="256" height="256"></canvas></div>
@@ -63,108 +63,108 @@
 
 <div id="touch">
   <div id="stick"><i></i></div>
-  <button id="tgas">Gas</button><button id="tbrk">Bremse</button><button id="troll">Rolle</button>
+  <button id="tgas">Throttle</button><button id="tbrk">Brake</button><button id="troll">Roll</button>
 </div>
 <div id="rufe" hidden></div>
 <div id="btns">
-  <button id="bruf" title="Den anderen etwas zurufen (Tasten 1 bis 6)">Rufen</button>
-  <button id="bskip" aria-label="Nächster Song" title="Nächster Song"><svg><use href="#i-next"/></svg></button>
-  <button id="bsnd" aria-label="Ton an/aus" title="Ton an/aus"><svg><use href="#i-on"/></svg></button>
-  <button id="bpause" title="Pause und Menü (Esc)"><svg><use href="#i-menu"/></svg>Menü</button>
+  <button id="bruf" title="Call out to the others (keys 1 to 6)">Call</button>
+  <button id="bskip" aria-label="Next song" title="Next song"><svg><use href="#i-next"/></svg></button>
+  <button id="bsnd" aria-label="Sound on/off" title="Sound on/off"><svg><use href="#i-on"/></svg></button>
+  <button id="bpause" title="Pause and menu (Esc)"><svg><use href="#i-menu"/></svg>Menu</button>
 </div>
 
 <main id="menu">
   <header id="leiste">
     <div id="brand"><i></i>Volaro</div>
-    <button id="zurueck" hidden><svg><use href="#i-back"/></svg>Zurück</button>
-    <nav id="nav"><button data-s="start">Fliegen</button><button data-s="rennen">Rennen</button><button data-s="online">Online</button><button data-s="hangar">Hangar</button><button data-s="karten">Karte</button><button data-s="settings">Einstellungen</button></nav>
+    <button id="zurueck" hidden><svg><use href="#i-back"/></svg>Back</button>
+    <nav id="nav"><button data-s="start">Fly</button><button data-s="rennen">Races</button><button data-s="online">Online</button><button data-s="hangar">Hangar</button><button data-s="karten">Map</button><button data-s="settings">Settings</button></nav>
   </header>
 
-  <div id="load"><i id="loadbild"></i><div><h1>Volaro</h1><i class="lauf"><i></i></i><span>Welt wird gebaut …</span></div></div>
+  <div id="load"><i id="loadbild"></i><div><h1>Volaro</h1><i class="lauf"><i></i></i><span>Building the world …</span></div></div>
 
   <section id="start" hidden>
-    <div id="gruss"><h1 id="gname"></h1><p id="gort"></p><div><button class="knopf zart klein" id="tohang">Flugzeug wechseln</button><button class="knopf zart klein" id="tokarte">Karte wechseln</button></div></div>
+    <div id="gruss"><h1 id="gname"></h1><p id="gort"></p><div><button class="knopf zart klein" id="tohang">Change plane</button><button class="knopf zart klein" id="tokarte">Change map</button></div></div>
     <div class="kacheln">
-      <button id="free" class="kachel haupt"><i class="foto"></i><span><b>Freiflug</b><small>Ohne Zeitlimit</small></span></button>
-      <button id="hunt" class="kachel"><i class="foto"></i><span><b>Punktejagd</b><small>5 Minuten, Rekord <q id="best">0</q></small></span></button>
-      <button id="torenn" class="kachel"><i class="foto"></i><span><b>Rennen</b><small></small></span></button>
-      <button id="toonl" class="kachel"><i class="foto"></i><span><b>Online</b><small>Mit Freunden, ohne Login</small></span></button>
+      <button id="free" class="kachel haupt"><i class="foto"></i><span><b>Free flight</b><small>No time limit</small></span></button>
+      <button id="hunt" class="kachel"><i class="foto"></i><span><b>Points hunt</b><small>5 minutes, record <q id="best">0</q></small></span></button>
+      <button id="torenn" class="kachel"><i class="foto"></i><span><b>Races</b><small></small></span></button>
+      <button id="toonl" class="kachel"><i class="foto"></i><span><b>Online</b><small>With friends, no login</small></span></button>
     </div>
   </section>
 
   <section id="pause" hidden>
-    <div class="tafel"><h1>Pause</h1><p id="pinfo"></p><div id="pmed" class="zeiten"></div>
-      <button class="knopf" id="pweiter">Weiterfliegen</button><button class="knopf zart" id="praum">Raum ansehen</button><button class="knopf zart" id="pneu">Neu starten</button><button class="knopf zart" id="phang">Flugzeug wechseln</button><button class="knopf zart" id="pstr">Andere Strecke</button><button class="knopf zart" id="pset">Einstellungen</button><button class="knopf zart" id="pmenu">Hauptmenü</button></div>
+    <div class="tafel"><h1>Paused</h1><p id="pinfo"></p><div id="pmed" class="zeiten"></div>
+      <button class="knopf" id="pweiter">Keep flying</button><button class="knopf zart" id="praum">View room</button><button class="knopf zart" id="pneu">Restart</button><button class="knopf zart" id="phang">Change plane</button><button class="knopf zart" id="pstr">Other track</button><button class="knopf zart" id="pset">Settings</button><button class="knopf zart" id="pmenu">Main menu</button></div>
   </section>
 
   <section id="erg" hidden><div class="tafel"><p id="ename"></p><h1 id="ezahl"></h1><em id="emed" class="med"></em><p id="etext"></p><div id="ezeiten" class="zeiten"></div>
-    <button class="knopf" id="enoch">Nochmal</button><button class="knopf zart" id="estr">Andere Strecke</button><button class="knopf zart" id="emenu">Hauptmenü</button></div></section>
+    <button class="knopf" id="enoch">Again</button><button class="knopf zart" id="estr">Other track</button><button class="knopf zart" id="emenu">Main menu</button></div></section>
 
   <section id="rennen" class="buehne" hidden>
     <i class="bild"></i>
-    <div class="info"><em id="rstufe"></em><h1 id="rname"></h1><p id="rtext"></p><div class="fakten" id="rfakt"></div><div id="rzeiten" class="zeiten"></div><button class="knopf" id="rstart">Rennen starten</button><p class="klein">Immer mit dem F-16 Falcon. Verpasst du einen Ring, geht es zurück zum letzten, und die Uhr läuft weiter.</p></div>
+    <div class="info"><em id="rstufe"></em><h1 id="rname"></h1><p id="rtext"></p><div class="fakten" id="rfakt"></div><div id="rzeiten" class="zeiten"></div><button class="knopf" id="rstart">Start race</button><p class="klein">Always with the F-16 Falcon. If you miss a ring, you go back to the last one and the clock keeps running.</p></div>
     <div class="streifen" id="strecken"></div>
   </section>
 
   <section id="online" class="buehne" hidden>
     <i class="bild"></i>
-    <div class="info"><h1>Online</h1><p>Flieg mit bis zu 7 Freunden. Ohne Anmeldung, ihr braucht nur den gleichen Raumcode.</p>
-      <label class="feld">Dein Name<input id="oname" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Leer = Pilot und eine Zahl"></label>
-      <form id="oform"><label class="feld">Raumcode<input id="ocode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="5 Ziffern"></label><button class="knopf" id="orein">Beitreten</button></form>
-      <button class="knopf zart" id="oneu">Neuen Raum erstellen</button><p id="omsg" role="status"></p>
-      <p class="klein">Nimm nicht deinen echten Namen. Alle im Raum können ihn sehen.</p></div>
+    <div class="info"><h1>Online</h1><p>Fly with up to 7 friends. No sign-up, you just need the same room code.</p>
+      <label class="feld">Your name<input id="oname" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Empty = Pilot and a number"></label>
+      <form id="oform"><label class="feld">Room code<input id="ocode" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="5 digits"></label><button class="knopf" id="orein">Join</button></form>
+      <button class="knopf zart" id="oneu">Create new room</button><p id="omsg" role="status"></p>
+      <p class="klein">Don’t use your real name. Everyone in the room can see it.</p></div>
   </section>
 
   <section id="raum" class="buehne" hidden>
     <i class="bild"></i>
-    <div class="info"><div id="rcode"><span>Raumcode</span><b id="rnr"></b><button class="knopf zart klein" id="rlink">Link kopieren</button></div>
-      <div id="rwahl"><h2>Modus</h2><div id="rmod" class="pick"></div><h2 id="rkt"></h2><div id="rkar" class="pick"></div><h2>Höchstens so viele Leute</h2><div id="rmax" class="pick"></div></div>
-      <p id="rinfo" role="status"></p><button class="knopf" id="rlos"></button><button class="knopf zart" id="rzu"></button><button class="knopf zart" id="rraus">Raum verlassen</button></div>
+    <div class="info"><div id="rcode"><span>Room code</span><b id="rnr"></b><button class="knopf zart klein" id="rlink">Copy link</button></div>
+      <div id="rwahl"><h2>Mode</h2><div id="rmod" class="pick"></div><h2 id="rkt"></h2><div id="rkar" class="pick"></div><h2>Maximum players</h2><div id="rmax" class="pick"></div></div>
+      <p id="rinfo" role="status"></p><button class="knopf" id="rlos"></button><button class="knopf zart" id="rzu"></button><button class="knopf zart" id="rraus">Leave room</button></div>
     <div id="rtafel"><h2 id="rtitel"></h2><div id="rleute"></div></div>
   </section>
 
   <section id="karten" class="buehne" hidden>
     <i class="bild"></i>
-    <div class="info"><h1 id="kname"></h1><p id="ktext"></p><h2>Heimatflughafen</h2><div id="heimat" class="pick"></div><button class="knopf" id="kstart"></button></div>
+    <div class="info"><h1 id="kname"></h1><p id="ktext"></p><h2>Home airport</h2><div id="heimat" class="pick"></div><button class="knopf" id="kstart"></button></div>
     <div class="streifen" id="maps"></div>
   </section>
 
   <section id="hangar" hidden>
     <div id="planes"></div>
-    <div id="mitte"><div id="lack"><div id="liv" class="pick" role="group" aria-label="Farbe"></div><p id="orig"></p></div><p id="ziehen">Ziehen zum Drehen</p></div>
+    <div id="mitte"><div id="lack"><div id="liv" class="pick" role="group" aria-label="Colour"></div><p id="orig"></p></div><p id="ziehen">Drag to rotate</p></div>
     <div id="spec">
       <span id="part"></span><h1 id="pname"></h1><p id="ptext"></p>
       <div id="pbars"></div><div id="pfacts" class="fakten"></div>
-      <canvas id="cmp" width="732" height="270" role="img" aria-label="Grössenvergleich von oben"></canvas>
-      <button class="knopf" id="hlos">Losfliegen</button>
+      <canvas id="cmp" width="732" height="270" role="img" aria-label="Size comparison from above"></canvas>
+      <button class="knopf" id="hlos">Take off</button>
     </div>
   </section>
 
   <section id="settings" hidden>
-    <div id="tabs" role="tablist"><button data-t="welt" role="tab">Wetter</button><button data-t="gfx" role="tab">Grafik</button><button data-t="snd" role="tab">Ton</button><button data-t="ctl" role="tab">Steuerung</button><button data-t="info" role="tab">Info</button></div>
+    <div id="tabs" role="tablist"><button data-t="welt" role="tab">Weather</button><button data-t="gfx" role="tab">Graphics</button><button data-t="snd" role="tab">Sound</button><button data-t="ctl" role="tab">Controls</button><button data-t="info" role="tab">Info</button></div>
     <div id="inhalt">
     <div class="tab" id="t-welt">
-      <h2>Wetter</h2><div id="wet" class="tiles"></div><p id="wettext"></p>
-      <h2>Tageszeit</h2><div id="tod" class="pick"></div><p id="todtext"></p>
+      <h2>Weather</h2><div id="wet" class="tiles"></div><p id="wettext"></p>
+      <h2>Time of day</h2><div id="tod" class="pick"></div><p id="todtext"></p>
     </div>
     <div class="tab" id="t-gfx"><div id="gfx"></div></div>
     <div class="tab" id="t-snd">
-      <div class="vol"><span>Radio</span><button id="smus" role="switch" aria-label="Radio"></button><input id="vmus" type="range" min="5" max="100" step="5" aria-label="Lautstärke Radio"></div>
-      <div id="radio"><div><b id="np"></b><small id="npst"></small></div><button id="rprev" aria-label="Voriger Song"><svg><use href="#i-prev"/></svg></button><button id="rnext" aria-label="Nächster Song"><svg><use href="#i-next"/></svg></button></div>
-      <div class="row"><span>Sender</span><div id="stat" class="pick"></div></div>
-      <div class="vol"><span>Sounds</span><button id="ssfx" role="switch" aria-label="Sounds"></button><input id="vsfx" type="range" min="5" max="100" step="5" aria-label="Lautstärke Sounds"></div>
+      <div class="vol"><span>Radio</span><button id="smus" role="switch" aria-label="Radio"></button><input id="vmus" type="range" min="5" max="100" step="5" aria-label="Radio volume"></div>
+      <div id="radio"><div><b id="np"></b><small id="npst"></small></div><button id="rprev" aria-label="Previous song"><svg><use href="#i-prev"/></svg></button><button id="rnext" aria-label="Next song"><svg><use href="#i-next"/></svg></button></div>
+      <div class="row"><span>Station</span><div id="stat" class="pick"></div></div>
+      <div class="vol"><span>Sounds</span><button id="ssfx" role="switch" aria-label="Sounds"></button><input id="vsfx" type="range" min="5" max="100" step="5" aria-label="Sound effects volume"></div>
     </div>
     <div class="tab" id="t-ctl">
-      <div class="row" id="ctrlrow"><span>Lenken mit</span><div id="ctrl" class="pick"></div></div>
-      <div class="row"><span>Hoch/Runter</span><div id="inv" class="pick"></div></div>
-      <div id="bind"><p id="bindmsg" role="status"></p><div id="binds"></div><button id="breset" class="plain">Tasten zurücksetzen</button></div>
+      <div class="row" id="ctrlrow"><span>Steer with</span><div id="ctrl" class="pick"></div></div>
+      <div class="row"><span>Up/Down</span><div id="inv" class="pick"></div></div>
+      <div id="bind"><p id="bindmsg" role="status"></p><div id="binds"></div><button id="breset" class="plain">Reset keys</button></div>
     </div>
     <div class="tab" id="t-info">
-      <h2>Über das Spiel</h2><p>Volaro ist ein kostenloses Hobby-Projekt. Dein Pilot heisst Pico und ist ein Papageitaucher.</p>
-      <h2>Daten</h2><p>Keine Anmeldung, keine Werbung, keine Cookies. Rekorde und Einstellungen bleiben nur in deinem Browser. Die Seite liegt bei GitHub Pages. GitHub sieht beim Laden, wie jeder Webserver, deine IP-Adresse.</p>
-      <h2>Online spielen</h2><p>Nur wenn du einem Raum beitrittst: Dein gewählter Name, dein Flugzeug und seine Position gehen über einen Server von Cloudflare an die Leute im Raum. Cloudflare sieht dabei deine IP-Adresse, die anderen Spieler sehen sie nicht. Sind alle weg, wird der Raum nach etwa einer Minute gelöscht.</p>
-      <h2>Flugzeuge</h2><p>Die Modelle sind selbst gebaut. Die Namen echter Flugzeuge gehören ihren Herstellern. Das Spiel hat nichts mit ihnen zu tun.</p>
-      <h2>Technik</h2><p>3D mit three.js (MIT-Lizenz), Schrift Archivo (SIL Open Font License).</p>
+      <h2>About the game</h2><p>Volaro is a free hobby project. Your pilot is Pico, a puffin.</p>
+      <h2>Data</h2><p>No sign-up, no ads, no cookies. Records and settings stay only in your browser. The site is hosted on GitHub Pages. Like any web server, GitHub sees your IP address when the page loads.</p>
+      <h2>Playing online</h2><p>Only if you join a room: the name you chose, your plane and its position are sent to the people in the room through a Cloudflare server. Cloudflare sees your IP address, the other players don’t. Once everyone has left, the room is deleted after about a minute.</p>
+      <h2>Planes</h2><p>The models were made for this game. The names of real aircraft belong to their manufacturers. The game is not connected to them.</p>
+      <h2>Technology</h2><p>3D with three.js (MIT licence), Archivo font (SIL Open Font License).</p>
     </div>
     </div>
   </section>

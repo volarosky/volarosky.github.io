@@ -10,9 +10,9 @@ import { MAP } from './maps/index.js';
 
 // ---------- Grafikstufen ----------
 export const LEVELS = {
-  einfach: { label: 'Einfach', text: 'Läuft fast überall', rich: false, treeNear: 0, treeFar: 2300, shadow: 2048, range: 130, ratio: 1.5 },
-  normal: { label: 'Normal', text: 'Echte Oberflächen, feinere Flugzeuge', rich: true, treeNear: 750, treeFar: 3600, shadow: 2048, range: 190, ratio: 1.5 },
-  episch: { label: 'Episch', text: 'Alles an: Spiegelungen, Gras, Nebel am Flügel', rich: true, post: true, refl: true, grass: true, treeNear: 1150, treeFar: 6500, shadow: 4096, range: 330, ratio: 2 },
+  einfach: { label: 'Simple', text: 'Runs almost anywhere', rich: false, treeNear: 0, treeFar: 2300, shadow: 2048, range: 130, ratio: 1.5 },
+  normal: { label: 'Normal', text: 'Real surfaces, finer planes', rich: true, treeNear: 750, treeFar: 3600, shadow: 2048, range: 190, ratio: 1.5 },
+  episch: { label: 'Epic', text: 'Everything on: reflections, grass, vapour on the wings', rich: true, post: true, refl: true, grass: true, treeNear: 1150, treeFar: 6500, shadow: 4096, range: 330, ratio: 2 },
 };
 export const Q = { id: 'normal', ...LEVELS.normal };
 export const setLevel = (id) => { for (const k of Object.keys(Q)) delete Q[k]; Object.assign(Q, { id }, LEVELS[id]); };

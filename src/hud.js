@@ -16,7 +16,7 @@ export class Hud {
   // Uhr, Wetter und Wind. Der Pfeil zeigt, wohin der Wind dich drückt, von dir aus gesehen.
   sky(h, wx, f, night) {
     const m = Math.floor((h * 60) / 5) * 5, id = night ? 'nacht' : wx.id; this.txt('time', `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
-    if (this.last.w !== id) { this.last.w = id; $('sky').dataset.w = id; $('wico').firstElementChild.setAttribute('href', '#w-' + id); } this.txt('wname', { klar: 'Klar', nacht: 'Klar', wind: 'Wind', regen: 'Regen', gewitter: 'Gewitter', nebel: 'Nebel' }[id]);
+    if (this.last.w !== id) { this.last.w = id; $('sky').dataset.w = id; $('wico').firstElementChild.setAttribute('href', '#w-' + id); } this.txt('wname', { klar: 'Clear', nacht: 'Clear', wind: 'Wind', regen: 'Rain', gewitter: 'Storm', nebel: 'Fog' }[id]);
     const k = Math.round(wx.speed * 3.6); this.txt('wkm', k + ' km/h'); $('wind').classList.toggle('hard', k > 28); $('wind').firstElementChild.style.transform = `rotate(${Math.round(Math.atan2(f.wx.x, -f.wx.z) / DEG - f.heading)}deg)`; $('band').firstElementChild.style.left = ((h / 24) * 100).toFixed(1) + '%';
   }
   sight(d, r) { for (const [id, v] of [['dark', d], ['red', r]]) { const s = v.toFixed(2); if (this.last[id] !== s) { this.last[id] = s; $(id).style.opacity = s; } } }
@@ -74,11 +74,11 @@ export class Hud {
     if (this.last[id] !== s) { this.last[id] = s; e.lastElementChild.textContent = s; }
   }
   landing(r, total, neu) {
-    const e = $('land'), h = el('header'), s = el('span', { S: 'Butterweich!', A: 'Starke Landung', B: 'Gute Landung', C: 'Geschafft', W: 'Buschlandung' }[r.grade]);
-    s.append(el('small', r.name + (neu ? ' (neue Bahn!)' : ''))); h.append(el('b', r.grade), s); e.replaceChildren(h);
+    const e = $('land'), h = el('header'), s = el('span', { S: 'Butter smooth!', A: 'Great landing', B: 'Good landing', C: 'You made it', W: 'Bush landing' }[r.grade]);
+    s.append(el('small', r.name + (neu ? ' (new runway!)' : ''))); h.append(el('b', r.grade), s); e.replaceChildren(h);
     const line = (n, v) => { const p = el('p', n); p.append(el('span', v)); e.append(p); };
     for (const [n, v] of r.parts) line(n, v);
-    line('Summe', '+' + total);
+    line('Total', '+' + total);
     e.classList.add('on'); clearTimeout(this.lt); this.lt = setTimeout(() => e.classList.remove('on'), 5200);
   }
   delta(t, gut) { this.txt('delta', t); $('delta').className = gut ? 'gut' : ''; }

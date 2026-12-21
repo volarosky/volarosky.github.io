@@ -4,8 +4,8 @@ import { bauen, weg as scrap, LIVERIES } from './fleet.js';
 import { SPECS } from './specs.js';
 import { clamp, damp } from './util.js';
 const LOKAL = ['localhost', '127.0.0.1'].includes(location.hostname), ADR = LOKAL && !sessionStorage.getItem('air.echt') ? '//localhost:4322' : '//volaro-online.swipefuture.workers.dev', SICHER = ADR.includes('localhost') ? '' : 's';
-export const FARBEN = ['#3d94ff', '#facc15', '#22e08a', '#fb923c', '#b794ff', '#ff6f66', '#5ee7f0', '#ff9ad5'], RUFE = ['Folge mir!', 'Warte auf mich!', 'Gut geflogen!', 'Haha!', 'Ups!', 'Nochmal?'];
-export const GRUND = { 4001: 'Der Raum ist voll.', 4002: 'Der Raum ist abgeschlossen.', 4003: 'Der Host hat dich aus dem Raum genommen.', 4004: 'Diesen Raum gibt es nicht (mehr).', 4005: 'Zu viele Versuche. Warte eine Minute.', 4006: 'Du warst zu lange weg.', 4010: 'Es gibt eine neue Version. Lade die Seite neu.', 0: 'Keine Verbindung zum Server. Versuch es später nochmal.' };
+export const FARBEN = ['#3d94ff', '#facc15', '#22e08a', '#fb923c', '#b794ff', '#ff6f66', '#5ee7f0', '#ff9ad5'], RUFE = ['Follow me!', 'Wait for me!', 'Nice flying!', 'Haha!', 'Oops!', 'Again?'];
+export const GRUND = { 4001: 'The room is full.', 4002: 'The room is locked.', 4003: 'The host removed you from the room.', 4004: 'This room doesn’t exist (any more).', 4005: 'Too many attempts. Wait a minute.', 4006: 'You were away for too long.', 4010: 'There is a new version. Reload the page.', 0: 'No connection to the server. Try again later.' };
 export async function neuerRaum() { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(`http${SICHER}:${ADR}/neu`, { method: 'POST', signal: c.signal }); if (r.status === 429) throw 4005; if (!r.ok) throw 0; return (await r.json()).code; } catch (e) { throw e === 4005 ? 4005 : 0; } finally { clearTimeout(t); } }
 
 export class Netz {

@@ -121,8 +121,8 @@ export class Flight {
 }
 // 1000 Punkte: sanft 400, Mittellinie 200, Aufsetzzone 200, Ausrichtung 100, gerade Flügel 100 – mal Schwierigkeit der Bahn
 export function rateLanding(t) {
-  if (!t.airport) return { pts: 150, grade: 'W', parts: [['Gelandet in der Wildnis', 150]], mult: 1, name: 'Mitten in der Natur' };
-  const z = t.zone, a = t.airport, parts = [['Sanft', Math.round(400 * (1 - smooth(1.6, 8, t.vs)))], ['Mittellinie', Math.round(200 * (1 - smooth(1.5, a.wid / 2, t.side)))], ['Aufsetzzone', Math.round(200 * (z < 0.2 ? smooth(-0.02, 0.1, z) : 1 - smooth(0.42, 0.9, z)))], ['Richtung', Math.round(100 * (1 - smooth(2, 16, t.align)))], ['Flügel gerade', Math.round(100 * (1 - smooth(2, 18, t.bank)))]];
-  let s = parts.reduce((n, p) => n + p[1], 0); if (t.bounce) { parts.push(['Gehüpft', -120 * t.bounce]); s = Math.max(50, s - 120 * t.bounce); }
+  if (!t.airport) return { pts: 150, grade: 'W', parts: [['Landed in the wild', 150]], mult: 1, name: 'In the middle of nowhere' };
+  const z = t.zone, a = t.airport, parts = [['Smoothness', Math.round(400 * (1 - smooth(1.6, 8, t.vs)))], ['Centre line', Math.round(200 * (1 - smooth(1.5, a.wid / 2, t.side)))], ['Touchdown zone', Math.round(200 * (z < 0.2 ? smooth(-0.02, 0.1, z) : 1 - smooth(0.42, 0.9, z)))], ['Direction', Math.round(100 * (1 - smooth(2, 16, t.align)))], ['Wings level', Math.round(100 * (1 - smooth(2, 18, t.bank)))]];
+  let s = parts.reduce((n, p) => n + p[1], 0); if (t.bounce) { parts.push(['Bounced', -120 * t.bounce]); s = Math.max(50, s - 120 * t.bounce); }
   return { pts: Math.round((s * a.mult) / 10) * 10, base: s, grade: s >= 900 ? 'S' : s >= 750 ? 'A' : s >= 550 ? 'B' : 'C', parts, mult: a.mult, name: a.name };
 }

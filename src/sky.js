@@ -15,7 +15,7 @@ const P = {
 // Der Tag auf der Insel: Uhrzeit → Farben und Stand von Sonne oder Mond
 const DAY = [[0, 'nacht'], [4.7, 'nacht'], [5.6, 'frueh'], [7.2, 'morgen'], [10, 'tag'], [16.5, 'tag'], [19, 'abend'], [20.3, 'spaet'], [21.5, 'nacht'], [24, 'nacht']];
 const SUN = [[5, 0.86, 0.02, -0.5], [7.2, 0.8, 0.33, -0.4], [10, 0.68, 0.6, 0.05], [13, 0.45, 0.72, 0.36], [16.5, -0.35, 0.62, 0.55], [19, -0.78, 0.25, 0.42], [20.9, -0.9, 0.02, 0.35]], MOON = [[20.9, 0.8, 0.04, -0.5], [23.5, 0.55, 0.6, -0.55], [26, -0.1, 0.8, -0.6], [29, -0.8, 0.04, -0.4]];
-export const TIMES = { morgen: { label: 'Morgen', h: 7.2 }, tag: { label: 'Tag', h: 13 }, abend: { label: 'Abend', h: 19 }, nacht: { label: 'Nacht', h: 23.5 } };
+export const TIMES = { morgen: { label: 'Morning', h: 7.2 }, tag: { label: 'Day', h: 13 }, abend: { label: 'Evening', h: 19 }, nacht: { label: 'Night', h: 23.5 } };
 const CK = ['top', 'hor', 'glow', 'light', 'hemi', 'gnd', 'deep', 'shal'], NK = ['li', 'hi', 'fog', 'lum', 'nite'], grey = c(0), span = (L, h) => { let i = 0; while (i < L.length - 2 && h > L[i + 1][0]) i++; return [L[i], L[i + 1], clamp((h - L[i][0]) / (L[i + 1][0] - L[i][0]), 0, 1)]; };
 export class Sky {
   constructor(scene, renderer) {

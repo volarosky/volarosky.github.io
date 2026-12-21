@@ -22,36 +22,36 @@ const WAVE = { intro: { arp: 0.8, pad: 0.7, sbass: 0.6 }, one: { arp: 0.8, pad: 
 const SOFT = { intro: { pad: 0.9, piano: 1 }, one: { pad: 0.9, piano: 0.8, bass: 0.5, lead: 'viol' }, two: { pad: 1, piano: 0.8, bass: 0.7, lead: 'both', beat: 0.5, choir: 0.3 } };
 
 export const SONGS = [
-  { id: 'start', name: 'Erster Start', bpm: 104, ost: 'a', parts: build('Dm Bb F C Dm Bb Gm A', 'Bb F C Dm Bb F A Dm',
+  { id: 'start', name: 'First Takeoff', bpm: 104, ost: 'a', parts: build('Dm Bb F C Dm Bb Gm A', 'Bb F C Dm Bb F A Dm',
     'D5.6 A4.2 D5.4 E5.4|F5.8 D5.4 F5.4|A5.8 G5.4 F5.4|E5.12 C5.4|D5.6 A4.2 D5.4 F5.4|F5.6 G5.2 A5.4 A#5.4|G5.6 A#5.2 A5.4 G5.4|A5.10 E5.2 C#5.4',
     'F5.4 D5.4 A#4.4 D5.4|C5.8 F5.8|E5.4 G5.4 C6.4 G5.4|A5.12 F5.4|D6.8 C6.4 A#5.4|A5.8 F5.4 A5.4|E5.4 A5.4 C#6.4 E6.4|D6.16',
     (I, A, B) => [I(EPIC.intro), A(EPIC.one), B(EPIC.two), I(EPIC.calm), A(EPIC.full), B(EPIC.full)]) },
-  { id: 'jagd', name: 'Canyon-Jagd', bpm: 138, ost: 'b', parts: build('Am Am F G Am C F E', 'F G Am C F G E E',
+  { id: 'jagd', name: 'Canyon Chase', bpm: 138, ost: 'b', parts: build('Am Am F G Am C F E', 'F G Am C F G E E',
     'A4.2 C5.2 E5.4 D5.2 C5.2 D5.4|E5.8 C5.4 A4.4|A4.2 C5.2 F5.4 E5.2 D5.2 C5.4|D5.12 B4.4|A4.2 C5.2 E5.4 A5.4 G5.4|G5.8 E5.4 C5.4|F5.4 A5.4 G5.4 F5.4|E5.8 G#5.8',
     'C6.6 A5.2 C6.8|B5.6 G5.2 B5.8|A5.4 C6.4 E6.8|E6.4 D6.4 C6.4 G5.4|A5.8 C6.8|B5.4 D6.4 G5.4 B5.4|G#5.8 B5.8|E6.16',
     (I, A, B) => [I(EPIC.intro), A(EPIC.one), B(EPIC.two), I(EPIC.calm), A(EPIC.two), B(EPIC.full), A(EPIC.full)]) },
-  { id: 'helden', name: 'Helden der Insel', bpm: 92, ost: 'c', parts: build('D A Bm G D G A A', 'G A F#m Bm G A D D',
+  { id: 'helden', name: 'Heroes of the Island', bpm: 92, ost: 'c', parts: build('D A Bm G D G A A', 'G A F#m Bm G A D D',
     'D5.3 D5.1 D5.4 A5.8|G5.2 F#5.2 E5.8 C#5.4|D5.4 F#5.4 B5.8|A5.4 G5.4 D5.8|F#5.3 F#5.1 F#5.4 A5.8|B5.6 A5.2 G5.4 B5.4|A5.8 E5.4 A5.4|C#6.12 A5.4',
     'B5.6 A5.2 G5.4 D5.4|C#6.6 B5.2 A5.4 E5.4|A5.8 C#6.8|D6.12 C#6.4|B5.4 D6.4 G5.8|A5.4 C#6.4 E6.8|D6.16|-.16',
     (I, A, B) => [A(EPIC.one), B(EPIC.two), I(EPIC.calm), A(EPIC.full), B(EPIC.full)]) },
-  { id: 'gipfel', name: 'Über den Gipfeln', bpm: 78, ost: 'c', parts: build('Em C G D Em C Am B', 'C D Bm Em C D G B',
+  { id: 'gipfel', name: 'Above the Peaks', bpm: 78, ost: 'c', parts: build('Em C G D Em C Am B', 'C D Bm Em C D G B',
     'B4.8 E5.8|G5.12 F#5.4|D5.8 B4.4 D5.4|F#5.12 E5.4|E5.8 G5.8|E5.6 D5.2 C5.8|C5.4 E5.4 A5.8|F#5.12 D#5.4',
     'E5.8 G5.8|F#5.6 G5.2 A5.8|B5.12 A5.4|G5.16|C6.8 B5.4 G5.4|A5.8 F#5.4 D5.4|B5.8 D6.8|B5.12 A5.4',
     (I, A, B) => [I(EPIC.calm), A(EPIC.one), B(EPIC.two), A(EPIC.full), B(EPIC.full)]) },
-  { id: 'nacht', name: 'Nachtflug', bpm: 106, parts: build('F#m D A E F#m D Bm C#', 'D E F#m A D E C# C#',
+  { id: 'nacht', name: 'Night Flight', bpm: 106, parts: build('F#m D A E F#m D Bm C#', 'D E F#m A D E C# C#',
     'C#5.6 F#5.6 E5.4|F#5.4 A5.8 F#5.4|E5.6 C#5.6 A4.4|B4.12 E5.4|C#5.6 F#5.6 G#5.4|A5.8 F#5.8|D6.6 C#6.2 B5.8|G#5.12 F5.4',
     'F#5.4 A5.4 D6.8|E6.6 B5.2 G#5.8|A5.4 F#5.4 C#6.8|C#6.4 B5.4 A5.4 E5.4|F#5.8 A5.8|G#5.4 B5.4 E6.8|F6.12 C#6.4|G#5.16',
     (I, A, B) => [I(WAVE.intro), A(WAVE.one), B(WAVE.two), I(WAVE.calm), A(WAVE.full), B(WAVE.full)]) },
-  { id: 'segel', name: 'Segelflug', bpm: 88, parts: build('D A Bm G D A G A', 'G A F#m Bm G A D D',
+  { id: 'segel', name: 'Gliding', bpm: 88, parts: build('D A Bm G D A G A', 'G A F#m Bm G A D D',
     'A4.4 D5.6 C#5.2 D5.4|E5.8 C#5.4 A4.4|B4.4 D5.6 C#5.2 D5.4|B4.8 A4.4 G4.4|F#4.4 A4.6 A4.2 D5.4|E5.6 F#5.2 E5.4 C#5.4|D5.8 B4.4 D5.4|C#5.12 -.4',
     'F#5.6 E5.2 D5.8|E5.6 D5.2 C#5.8|C#5.4 E5.4 C#5.4 A4.4|D5.12 C#5.2 D5.2|F#5.6 E5.2 D5.4 B4.4|E5.6 F#5.2 A5.8|F#5.12 E5.4|D5.16',
     (I, A, B) => [I(SOFT.intro), A(SOFT.one), B(SOFT.two), A(SOFT.two), B(SOFT.one)]) },
-  { id: 'neon', name: 'Neonküste', bpm: 118, parts: build('F G Am C F G C C', 'Am F C G Am F G G',
+  { id: 'neon', name: 'Neon Coast', bpm: 118, parts: build('F G Am C F G C C', 'Am F C G Am F G G',
     'A5.3 G5.3 F5.2 C5.8|B5.3 A5.3 G5.2 D5.8|C6.4 B5.4 A5.4 E5.4|G5.12 E5.4|A5.3 G5.3 F5.2 A5.8|B5.4 D6.4 G5.8|E6.8 C6.4 G5.4|C6.16',
     'E5.4 A5.4 C6.8|A5.4 F5.4 C6.8|G5.4 C6.4 E6.8|D6.12 B5.4|C6.4 B5.4 A5.4 E5.4|F5.4 A5.4 C6.8|B5.6 C6.2 D6.8|G5.16',
     (I, A, B) => [I(WAVE.intro), A(WAVE.one), B(WAVE.two), I(WAVE.calm), B(WAVE.full), A(WAVE.full), A(WAVE.full)]) },
 ];
-export const STATIONS = [{ id: 'epic', name: 'Epic FM', songs: ['start', 'jagd', 'helden', 'gipfel'] }, { id: 'wolke', name: 'Wolke 7', songs: ['nacht', 'segel', 'neon'] }];
+export const STATIONS = [{ id: 'epic', name: 'Epic FM', songs: ['start', 'jagd', 'helden', 'gipfel'] }, { id: 'wolke', name: 'Cloud 9', songs: ['nacht', 'segel', 'neon'] }];
 
 const SR = 44100, TAU = Math.PI * 2;
 // Das Studio rechnet jede Note einmal aus (Säge-, Rechteck-, Dreieck-, Sinuswellen durch Filter) und mischt dann alles zusammen.

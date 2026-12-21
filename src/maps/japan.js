@@ -4,7 +4,7 @@ for (let i = 0; i <= 10; i++) { const t = i / 10, a = 1.7 + t * Math.PI * 2.3, r
 spiral.push([F.x - 60, F.z - 190, 1230], [F.x, F.z + 10, 1215]);
 const kreis = (x, z, r, n, y) => [...Array(n)].map((_, i) => [x + Math.cos((i / n) * 6.283) * r, z + Math.sin((i / n) * 6.283) * r, y, 'g']);
 export default {
-  id: 'japan', name: 'Sakura-Inseln', text: 'Kirschblüten und Grossstädte',
+  id: 'japan', name: 'Sakura Isles', text: 'Cherry blossoms and big cities',
   land: [
     { x: -100, z: -300, r: 1950, sx: 0.95 }, { x: -1900, z: 950, r: 1250, sx: 0.9 }, { x: -2950, z: 1950, r: 900, sx: 1 }, { x: 1500, z: -1150, r: 1300, sx: 1 }, { x: 2600, z: -2150, r: 1150, sx: 1 }, { x: 1450, z: 950, r: 1050, sx: 1 },
     { x: 400, z: 3050, r: 680, sx: 0.8 }, { x: 3350, z: 1350, r: 720, sx: 1 }, { x: -2950, z: -1700, r: 850, sx: 1 }, { x: -700, z: -3500, r: 640, sx: 0.75 }, { x: 2500, z: 3150, r: 420, sx: 1 },
@@ -13,17 +13,17 @@ export default {
   ranges: [{ p: [[1100, -1750], [1900, -2450], [2500, -2850]], w: 750, k: 0.45 }, { p: [[-2500, 600], [-2150, 1750]], w: 600, k: 0.14 }, { p: [[-3250, -1950], [-2850, -2150]], w: 600, k: 0.35 }, { p: [[3650, 1150], [3550, 1600]], w: 450, k: 0.2 }],
   desert: false, volcano: null, snow: [530, 690, 0.3, 0.55], pine: 260,
   canyons: [], fjords: [], rivers: [[[800, 560], [640, 900], [520, 1350], [420, 1900], [300, 2300]]],
-  lakes: [{ name: 'Spiegelsee', x: 900, z: 300, r: 330, sx: 0.85 }, { name: 'Kranichsee', x: -1330, z: 60, r: 320, sx: 0.9 }, { name: 'Nordsee', x: 380, z: -1780, r: 290, sx: 0.8 }],
+  lakes: [{ name: 'Mirror Lake', x: 900, z: 300, r: 330, sx: 0.85 }, { name: 'Crane Lake', x: -1330, z: 60, r: 320, sx: 0.9 }, { name: 'North Lake', x: 380, z: -1780, r: 290, sx: 0.8 }],
   airports: [
     { id: 'hikari', name: 'Hikari', x: -1350, z: 1420, y: 20, h: 310, len: 640, wid: 34, fall: 220, mult: 1, color: 0x0072fe, big: true },
-    { id: 'sakura', name: 'Sakura-Feld', x: 1750, z: 820, y: 34, h: 25, len: 540, wid: 30, fall: 170, mult: 1.2, color: 0xff8fb8 },
+    { id: 'sakura', name: 'Sakura Field', x: 1750, z: 820, y: 34, h: 25, len: 540, wid: 30, fall: 170, mult: 1.2, color: 0xff8fb8 },
     { id: 'umikaze', name: 'Umikaze', x: 1600, z: -1180, y: 62, h: 320, len: 560, wid: 30, fall: 180, mult: 1.2, color: 0x22b573 },
-    { id: 'momiji', name: 'Momiji-Bucht', x: -2950, z: 2150, y: 18, h: 280, len: 480, wid: 28, fall: 150, mult: 1.4, color: 0xe5532d },
-    { id: 'torii', name: 'Torii-Insel', x: 380, z: 3080, y: 14, h: 255, len: 440, wid: 26, fall: 130, mult: 1.5, color: 0xd43f2f },
-    { id: 'tsuru', name: 'Tsuru-Insel', x: 3200, z: 1300, y: 22, h: 5, len: 440, wid: 26, fall: 130, mult: 1.5, color: 0xfacc15 },
+    { id: 'momiji', name: 'Momiji Bay', x: -2950, z: 2150, y: 18, h: 280, len: 480, wid: 28, fall: 150, mult: 1.4, color: 0xe5532d },
+    { id: 'torii', name: 'Torii Island', x: 380, z: 3080, y: 14, h: 255, len: 440, wid: 26, fall: 130, mult: 1.5, color: 0xd43f2f },
+    { id: 'tsuru', name: 'Tsuru Island', x: 3200, z: 1300, y: 22, h: 5, len: 440, wid: 26, fall: 130, mult: 1.5, color: 0xfacc15 },
     { id: 'kita', name: 'Kitakaze', x: -2750, z: -1500, y: 24, h: 150, len: 460, wid: 28, fall: 140, mult: 1.5, color: 0x2fb5c9 },
-    { id: 'yuki', name: 'Yuki-Riff', x: -700, z: -3480, y: 12, h: 85, len: 420, wid: 26, fall: 120, mult: 1.6, color: 0x8b5cf6 },
-    { id: 'kumo', name: 'Kumo-Terrasse', x: -930, z: -930, y: 450, h: 207, len: 400, wid: 26, fall: 110, mult: 2.2, color: 0xb5483a, ground: 'fels' },
+    { id: 'yuki', name: 'Yuki Reef', x: -700, z: -3480, y: 12, h: 85, len: 420, wid: 26, fall: 120, mult: 1.6, color: 0x8b5cf6 },
+    { id: 'kumo', name: 'Kumo Terrace', x: -930, z: -930, y: 450, h: 207, len: 400, wid: 26, fall: 110, mult: 2.2, color: 0xb5483a, ground: 'fels' },
   ],
   places: [
     { kind: 'metro', name: 'Hikari City', x: -300, z: 1230, r: 310, h: 8, y: 30 }, { kind: 'metro', name: 'Umikaze City', x: 2480, z: -1650, r: 240, h: -25 },
@@ -43,11 +43,11 @@ export default {
     { w: 3.6, weg: true, p: [[-1240, -800], [-1150, -1300], [-800, -1700], 'Yukimura-'] }, { w: 3.6, weg: true, p: ['Kawabe-', [-2150, 300], [-2350, 700], [-2080, 880]] },
   ],
   courses: [
-    { id: 'fuji', name: 'Rund um den Gipfel', n: 15, r: 22, goldAt: 14, steep: true, pts: spiral },
-    { id: 'stadt', name: 'Skyline-Runde', n: 10, r: 20, closed: true, goldAt: 5, pts: kreis(-300, 1230, 430, 8, 95) },
-    { id: 'torii', name: 'Torii-Flug', n: 12, r: 20, goldAt: 11, pts: [[-1500, 2500, 24], [-800, 2350, 24], [-250, 2150, 24], [-650, 2850, 24], [-500, 3450, 24], [100, 3850, 24], [900, 3900, 24], [1400, 3450, 24], [1450, 2900, 24]] },
-    { id: 'kueste', name: 'Bambusküste', n: 13, r: 20, goldAt: 9, pts: [[3000, -700, 24], [2850, -250, 24], [2700, 250, 24], [2780, 750, 26], [2620, 1250, 60], [2600, 1900, 26], [3000, 2400, 24], [3700, 2450, 24], [4300, 1900, 24], [4350, 1200, 24]] },
-    { id: 'blueten', name: 'Blütenweg', n: 10, r: 20, goldAt: 9, pts: [[-1250, -350, 85, 'g'], [-1300, 80, 75, 'g'], [-1350, 600, 75, 'g'], [-1850, 850, 75, 'g'], [-2300, 1150, 80, 'g'], [-2650, 1700, 75, 'g'], [-3000, 2250, 75, 'g'], [-2900, 2900, 60, 'g']] },
+    { id: 'fuji', name: 'Around the Summit', n: 15, r: 22, goldAt: 14, steep: true, pts: spiral },
+    { id: 'stadt', name: 'Skyline Loop', n: 10, r: 20, closed: true, goldAt: 5, pts: kreis(-300, 1230, 430, 8, 95) },
+    { id: 'torii', name: 'Torii Flight', n: 12, r: 20, goldAt: 11, pts: [[-1500, 2500, 24], [-800, 2350, 24], [-250, 2150, 24], [-650, 2850, 24], [-500, 3450, 24], [100, 3850, 24], [900, 3900, 24], [1400, 3450, 24], [1450, 2900, 24]] },
+    { id: 'kueste', name: 'Bamboo Coast', n: 13, r: 20, goldAt: 9, pts: [[3000, -700, 24], [2850, -250, 24], [2700, 250, 24], [2780, 750, 26], [2620, 1250, 60], [2600, 1900, 26], [3000, 2400, 24], [3700, 2450, 24], [4300, 1900, 24], [4350, 1200, 24]] },
+    { id: 'blueten', name: 'Blossom Trail', n: 10, r: 20, goldAt: 9, pts: [[-1250, -350, 85, 'g'], [-1300, 80, 75, 'g'], [-1350, 600, 75, 'g'], [-1850, 850, 75, 'g'], [-2300, 1150, 80, 'g'], [-2650, 1700, 75, 'g'], [-3000, 2250, 75, 'g'], [-2900, 2900, 60, 'g']] },
   ],
   bridge: null, arches: [{ x: 1750, z: 2500, ry: 0.4 }], lighthouse: { from: -4000, to: -2000, z: 2350 },
   torii: [{ x: -250, z: 2240, h: 0, s: 1 }, { x: 1500, z: 3120, h: 80, s: 0.8 }, { x: -2050, z: -1250, h: 70, s: 0.9 }],

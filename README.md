@@ -1,9 +1,9 @@
 # Volaro
 
-Ein kostenloses 3D-Flugspiel für den Browser: 9 Flugzeuge, 3 Welten, 5 Rennstrecken auf Zeit und ein Online-Modus für 2 bis 8 Leute mit Raumcode.
+A free 3D flying game for your browser: 9 planes, 3 worlds, 5 timed race tracks and an online mode for 2 to 8 people with a room code.
 
-**[Jetzt spielen](https://volarosky.github.io/)**
+**[Play now](https://volarosky.github.io/)**
 
 ![Volaro](img/teilen.jpg)
 
-Gebaut mit [three.js](https://threejs.org) (MIT-Lizenz, siehe `vendor/three/LICENSE`), Schrift: [Archivo](https://fonts.google.com/specimen/Archivo) (SIL Open Font License, siehe `img/schrift/OFL.txt`). Keine Verbindung zu den Herstellern der echten Flugzeuge.
+Built with [three.js](https://threejs.org) (MIT licence, see `vendor/three/LICENSE`), font: [Archivo](https://fonts.google.com/specimen/Archivo) (SIL Open Font License, see `img/schrift/OFL.txt`). Not affiliated with the manufacturers of the real aircraft.

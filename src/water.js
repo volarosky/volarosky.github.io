@@ -47,7 +47,7 @@ export class Water {
       if (n) im.instanceMatrix.needsUpdate = true;
     }
     for (const w of this.wale) { const d = Math.hypot(w.x - p.x, w.z - p.z), u = ((t + w.o) % 26) / 4; w.m.visible = d < 3200 && u < 1; if (!w.m.visible) { w.up = false; continue; } const k = u * 34 - 17, y = Math.sin(u * Math.PI) * 19 - 9; w.m.position.set(w.x - Math.sin(w.a) * k, y, w.z - Math.cos(w.a) * k); w.m.rotation.set(Math.cos(u * Math.PI) * 0.95, w.a, Math.sin(u * 3) * 0.5, 'YXZ');
-      const at = u > 0.12 && u < 0.2 ? 1 : u > 0.82 ? 2 : 0; if (at && w.up !== at) { w.up = at; this.fx.emit(26, w.m.position.x, 0.5, w.m.position.z, { c: [0xffffff, 0xd8f2fa], s: 1.9, v: 9, up: 13, g: 11, l: 1.6, grow: 1.5 }); } if (live && d < 260 && p.y < 160 && t - w.last > 60) { w.last = t; give('Walsprung gesehen', 300); } }
+      const at = u > 0.12 && u < 0.2 ? 1 : u > 0.82 ? 2 : 0; if (at && w.up !== at) { w.up = at; this.fx.emit(26, w.m.position.x, 0.5, w.m.position.z, { c: [0xffffff, 0xd8f2fa], s: 1.9, v: 9, up: 13, g: 11, l: 1.6, grow: 1.5 }); } if (live && d < 260 && p.y < 160 && t - w.last > 60) { w.last = t; give('Saw a whale jump', 300); } }
     for (const s of this.ships) { const u = (s.o + (t * s.v) / s.L) % 1, a = s.c.getPointAt(u, this.p), b = s.c.getPointAt((u + 0.004) % 1, this.q); s.m.position.set(a.x, Math.sin(t * 0.5 + s.o * 9) * 0.25, a.z); s.m.rotation.set(0, Math.atan2(a.x - b.x, a.z - b.z), Math.sin(t * 0.4 + s.o * 9) * 0.012); }
   }
 }

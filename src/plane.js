@@ -4,8 +4,8 @@ import { damp } from './util.js';
 
 // „Möwe“: eigenes Design. Knick-Flügel wie eine Möwe, Pausbacken-Motorhaube, zwei Seitenflossen, offenes Cockpit mit Pico.
 export const LIVERIES = {
-  gruen: { label: 'Grün', a: 0x1fb457, b: 0x0b5a35 }, blau: { label: 'Blau', a: 0x0072fe, b: 0x0a3a80 }, gelb: { label: 'Gelb', a: 0xfacc15, b: 0x7a5c00 },
-  orange: { label: 'Orange', a: 0xff6a2b, b: 0x8c2f12 }, lila: { label: 'Violett', a: 0x8b5cf6, b: 0x43279a },
+  gruen: { label: 'Green', a: 0x1fb457, b: 0x0b5a35 }, blau: { label: 'Blue', a: 0x0072fe, b: 0x0a3a80 }, gelb: { label: 'Yellow', a: 0xfacc15, b: 0x7a5c00 },
+  orange: { label: 'Orange', a: 0xff6a2b, b: 0x8c2f12 }, lila: { label: 'Purple', a: 0x8b5cf6, b: 0x43279a },
 };
 const CREAM = 0xfff3dc, DARK = 0x23292e;
 
